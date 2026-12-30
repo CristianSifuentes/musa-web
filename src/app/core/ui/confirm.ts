@@ -1,6 +1,6 @@
 import {
+  afterRenderEffect,
   Component,
-  effect,
   ElementRef,
   inject,
   Injectable,
@@ -98,7 +98,8 @@ export class ConfirmDialog {
   }
 
   constructor() {
-    effect(() => {
+    // Después de pintar: si se abre antes, el diálogo aún no tiene botones y el foco se queda sin sitio.
+    afterRenderEffect(() => {
       const dialog = this.dialog().nativeElement;
       if (this.service.request()) dialog.showModal();
       else if (dialog.open) dialog.close();

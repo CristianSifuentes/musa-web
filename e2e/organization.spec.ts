@@ -60,7 +60,7 @@ test('editar algo retirado no lo reactiva', async ({ page, request }) => {
   });
 });
 
-test('empleado: crear, correo repetido, editar y retirar', async ({ page }) => {
+test('empleado: crear, correo repetido, editar, retirar y reactivar', async ({ page }) => {
   const lastName = unique();
   const email = `${lastName.toLowerCase()}@musa.test`;
   const fill = async () => {
@@ -101,6 +101,11 @@ test('empleado: crear, correo repetido, editar y retirar', async ({ page }) => {
   await expect(row(page, lastName)).toContainText('Encargada');
   await retire(page, `Luz ${lastName}`);
   await expect(page.getByText('Ningún empleado coincide')).toBeVisible();
+  await page.getByLabel('Estado').selectOption('retired');
+  await page.getByRole('button', { name: `Reactivar Luz ${lastName}` }).click();
+  await expect(page.getByText(`Luz ${lastName}: reactivado.`)).toBeVisible();
+  await page.getByLabel('Estado').selectOption('active');
+  await retire(page, `Luz ${lastName}`);
 });
 
 test('una sucursal retirada no se ofrece en altas y se conserva donde ya estaba', async ({

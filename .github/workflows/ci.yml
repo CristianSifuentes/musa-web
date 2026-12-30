@@ -1,0 +1,28 @@
+name: CI
+
+# Lo que se puede comprobar sin Musa: formato, fronteras, pruebas unitarias, compilación y dependencias vulnerables.
+# Las E2E y la accesibilidad necesitan Musa levantada: se corren en local con `npm run e2e`.
+on:
+  push:
+    branches: [main, 'features/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run format:check
+      - run: npm run boundaries
+      - run: npm test -- --watch=false
+      - run: npm run build

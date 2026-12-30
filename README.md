@@ -2,7 +2,7 @@
 
 Panel para operar las 9 tablas de [Musa](https://github.com/CristianSifuentes/Musa) desde el navegador. Angular 22, sin librerías de interfaz ni de estado.
 
-**Estado:** fase 5 de 6. Las nueve tablas de Musa se operan desde aquí: los siete maestros y los pedidos con su detalle. Falta el cierre: revisión de accesibilidad, `ARCHITECTURE.md` y CI. El plan, el contrato y las decisiones están en Musa, en `docs/musa-v2/16-musa-web.md`.
+**Estado:** completo para uso local. Las nueve tablas de Musa se operan desde aquí: los siete maestros y los pedidos con su detalle. El diseño, sus límites y sus riesgos están en [`ARCHITECTURE.md`](ARCHITECTURE.md). El plan, el contrato y las decisiones están en Musa, en `docs/musa-v2/16-musa-web.md`.
 
 ## Ejecutar
 
@@ -13,6 +13,7 @@ Musa tiene que estar levantada: `tools/verificacion/levantar.sh`, en su reposito
 | Aplicación, en http://localhost:4200 | `npm start` |
 | Pruebas unitarias | `npm test -- --watch=false` |
 | E2E contra Musa real, con el Chrome instalado | `npm run e2e` |
+| Comprobar las capas y las rutas | `npm run boundaries` |
 | Compilar | `npm run build` |
 
 Las E2E crean registros con prefijo `E2E-` y los dejan retirados: Musa no borra. Hay 676 códigos de país posibles y cada corrida gasta 3.

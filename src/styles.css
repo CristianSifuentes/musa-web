@@ -157,3 +157,21 @@ select {
     animation: none !important;
   }
 }
+
+/* Formularios y filtros: su contenido lo proyectan las páginas, así que el estilo no puede ser del componente. */
+.form {
+  display: grid;
+  gap: 1.1rem;
+  max-width: 34rem;
+}
+.form .pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1.1rem;
+}
+.filter {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 0.875rem;
+}

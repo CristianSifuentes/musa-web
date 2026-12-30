@@ -1,0 +1,110 @@
+import { expect, test } from '@playwright/test';
+import { post, retire, row, unique, watchConsole } from './support';
+
+const CUSTOMERS = '/api/customers/customers';
+const TYPES = '/api/customers/customer-types';
+watchConsole();
+
+test('tipo de cliente: crear, editar, retirar y reactivar', async ({ page }) => {
+  const name = unique('E2E-T');
+  await page.goto('/customer-types/new');
+  await page.getByLabel('Nombre').fill(name);
+  await page.getByRole('button', { name: 'Guardar tipo de cliente' }).click();
+  await page.getByLabel('Buscar').fill(name);
+  await page.getByRole('link', { name: `Editar ${name}` }).click();
+  await page.getByLabel('Descripción').fill('Compra al por mayor');
+  await page.getByRole('button', { name: 'Guardar tipo de cliente' }).click();
+  await page.getByLabel('Buscar').fill(name);
+  await expect(row(page, name)).toContainText('Compra al por mayor');
+  await retire(page, name);
+  await page.getByLabel('Estado').selectOption('retired');
+  await page.getByRole('button', { name: `Reactivar ${name}` }).click();
+  await expect(page.getByText(`${name}: reactivado.`)).toBeVisible();
+  await page.getByLabel('Estado').selectOption('active');
+  await retire(page, name);
+});
+
+test('cliente: crear, buscar en el servidor, editar, retirar y reactivar', async ({ page }) => {
+  const lastName = unique();
+  await page.goto('/customers/new');
+  await page.getByLabel('Nombre').fill('Ana');
+  await page.getByLabel('Apellido').fill(lastName);
+  await page.getByLabel('Correo').fill(`${lastName.toLowerCase()}@musa.test`);
+  await page.getByLabel('País').selectOption({ label: 'México' });
+  await page.getByLabel('Ciudad').fill('Puebla');
+  await page.getByLabel('Tipo de cliente').selectOption({ label: 'Premium' });
+  await page.getByRole('button', { name: 'Guardar cliente' }).click();
+  await expect(page.getByText(`Ana ${lastName}: guardado.`)).toBeVisible();
+
+  let searches = 0;
+  page.on('request', (r) => (searches += r.url().includes('search=') ? 1 : 0));
+  await page.getByLabel('Buscar').pressSequentially(`Ana ${lastName}`, { delay: 20 });
+  await expect(page.getByText('1 cliente', { exact: true })).toBeVisible();
+  expect(searches, 'una pausa al escribir, no una petición por tecla').toBeLessThan(4);
+  await expect(row(page, lastName)).toContainText('Premium');
+  await expect(row(page, lastName)).toContainText('México');
+
+  await page.getByRole('link', { name: `Editar Ana ${lastName}` }).click();
+  await expect(page.getByLabel('Teléfono')).toHaveValue('');
+  await page.getByLabel('Teléfono').fill('2221234567');
+  await page.getByLabel('Ciudad').fill('Cholula');
+  await page.getByRole('button', { name: 'Guardar cliente' }).click();
+  await page.goto(`/customers?q=${lastName}`);
+  await expect(row(page, lastName)).toContainText('Cholula');
+  await retire(page, `Ana ${lastName}`);
+  await expect(page.getByText('Ningún cliente coincide')).toBeVisible();
+  await page.getByLabel('Estado').selectOption('retired');
+  await page.getByRole('button', { name: `Reactivar Ana ${lastName}` }).click();
+  await expect(page.getByText(`Ana ${lastName}: reactivado.`)).toBeVisible();
+  await page.getByLabel('Estado').selectOption('active');
+  await retire(page, `Ana ${lastName}`);
+});
+
+test('los filtros y las páginas de clientes coinciden con lo que cuenta Musa', async ({
+  page,
+  request,
+}) => {
+  const total = async (query: string): Promise<number> =>
+    (await (await request.get(`${CUSTOMERS}?${query}`)).json()).total;
+  await page.goto('/customers');
+  await expect(page.getByText(`${await total('isActive=true')} clientes`)).toBeVisible();
+  await expect(page.getByRole('row')).toHaveCount(21); // 20 y el encabezado
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(page.getByText(/Página 2 de/)).toBeVisible();
+
+  await page.getByLabel('Tipo').selectOption({ label: 'Premium' });
+  await expect(page).not.toHaveURL(/page=/);
+  await expect(
+    page.getByText(`${await total('isActive=true&customerTypeId=2')} clientes`),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Tipo').locator('option:checked')).toHaveText('Premium');
+
+  await page.goto('/customers?page=9999');
+  await expect(page).not.toHaveURL(/9999/);
+  await expect(page.getByRole('row').nth(1)).toBeVisible();
+});
+
+test('un tipo retirado se rechaza aunque el formulario ya estuviera abierto', async ({
+  page,
+  request,
+}) => {
+  const type = await post<{ customerTypeId: number }>(request, TYPES, { name: unique('E2E-T') });
+  const lastName = unique();
+  await page.goto('/customers/new');
+  await page.getByLabel('Nombre').fill('Ana');
+  await page.getByLabel('Apellido').fill(lastName);
+  await page.getByLabel('Correo').fill(`${lastName.toLowerCase()}@musa.test`);
+  await page.getByLabel('País').selectOption({ label: 'Perú' });
+  await page.getByLabel('Ciudad').fill('Lima');
+  await page.getByLabel('Tipo de cliente').selectOption({
+    index: (await page.getByLabel('Tipo de cliente').locator('option').allTextContents()).findIndex(
+      (t) => t.includes('E2E-T'),
+    ),
+  });
+  await request.post(`${TYPES}/${type.customerTypeId}/retire`);
+  await page.getByRole('button', { name: 'Guardar cliente' }).click();
+  await expect(page.getByLabel('Tipo de cliente')).toHaveAccessibleDescription(/está retirado/);
+  await expect(page.getByLabel('Tipo de cliente')).toBeFocused();
+});

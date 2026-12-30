@@ -2,7 +2,7 @@
 
 Panel para operar las 9 tablas de [Musa](https://github.com/CristianSifuentes/Musa) desde el navegador. Angular 22, sin librerías de interfaz ni de estado.
 
-**Estado:** fase 2 de 6. Está hecho Países; las otras ocho tablas, no. El plan, el contrato y las decisiones están en Musa, en `docs/musa-v2/16-musa-web.md`.
+**Estado:** fase 3 de 6. Están hechos países, sucursales, empleados, clientes y tipos de cliente. Faltan categorías, productos y pedidos con su detalle. El plan, el contrato y las decisiones están en Musa, en `docs/musa-v2/16-musa-web.md`.
 
 ## Ejecutar
 
@@ -15,7 +15,7 @@ Musa tiene que estar levantada: `tools/verificacion/levantar.sh`, en su reposito
 | E2E contra Musa real, con el Chrome instalado | `npm run e2e` |
 | Compilar | `npm run build` |
 
-Las E2E crean países con prefijo `E2E-` y al final los retiran: Musa no borra. Hay 676 códigos de país posibles y cada corrida gasta 3.
+Las E2E crean registros con prefijo `E2E-` y los dejan retirados: Musa no borra. Hay 676 códigos de país posibles y cada corrida gasta 3.
 
 ## Reglas
 
@@ -30,6 +30,14 @@ Las E2E crean países con prefijo `E2E-` y al final los retiran: Musa no borra. 
 
 | Carpeta | Contiene |
 |---|---|
-| `src/app/core` | Configuración, HTTP y errores, tema, avisos y confirmaciones |
-| `src/app/shared` | Tabla, paginador, consulta de listas, campos de formulario |
+| `src/app/core` | Configuración, HTTP y errores, menú, tema, avisos y confirmaciones |
+| `src/app/api` | Los clientes HTTP, un archivo por contexto de Musa. Solo lectura y escritura, sin pantallas |
+| `src/app/shared` | Lista y formulario de maestro, tabla, paginador, campos y validadores |
 | `src/app/features` | Una carpeta por contexto de Musa. Una feature no importa a otra |
+
+## Añadir un maestro
+
+1. Su tipo y su cliente en `src/app/api`: `RetirableApi` si Musa tiene rutas para retirar, `ActiveFlagApi` si el estado va en el `PUT`.
+2. Una página con `app-master-list` y otra que extienda `MasterFormPage`. `branches-page.ts` y `branch-form-page.ts` sirven de modelo.
+3. Sus rutas con `master(...)` y su enlace en `core/navigation.ts`.
+4. Su E2E, con los ayudantes de `e2e/support.ts`.

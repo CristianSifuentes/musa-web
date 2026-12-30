@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SECTIONS } from '../../core/navigation';
 
 @Component({
   selector: 'app-home-page',
@@ -15,13 +16,17 @@ import { RouterLink } from '@angular/router';
         </button>
       }
     </p>
-    <h2>Organización</h2>
-    <ul>
-      <li>
-        <a routerLink="/countries">Países</a>
-        <span class="muted">Dónde hay sucursales y clientes</span>
-      </li>
-    </ul>
+    @for (section of sections; track section.title) {
+      <h2>{{ section.title }}</h2>
+      <ul>
+        @for (link of section.links; track link.path) {
+          <li>
+            <a [routerLink]="link.path">{{ link.label }}</a>
+            <span class="muted">{{ link.about }}</span>
+          </li>
+        }
+      </ul>
+    }
   `,
   styles: `
     .status {
@@ -36,7 +41,7 @@ import { RouterLink } from '@angular/router';
       font-size: 1.0625rem;
     }
     ul {
-      margin: 0;
+      margin: 0 0 1.75rem;
       padding: 0;
       border-top: 1px solid var(--line);
       list-style: none;
@@ -55,6 +60,7 @@ import { RouterLink } from '@angular/router';
   `,
 })
 export class HomePage {
+  protected readonly sections = SECTIONS;
   protected readonly health = httpResource<{ status: string }>(() => '/health');
   protected readonly status = computed(() => {
     if (this.health.error()) return 'no responde. Comprueba que Musa esté levantada.';

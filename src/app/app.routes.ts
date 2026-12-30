@@ -1,8 +1,32 @@
+import { Type } from '@angular/core';
 import { Routes } from '@angular/router';
 import { confirmUnsavedChanges } from './shared/form/unsaved-changes';
 
-const countryForm = () =>
-  import('./features/organization/countries/country-form-page').then((m) => m.CountryFormPage);
+type Load = () => Promise<Type<unknown>>;
+
+/** Cada maestro tiene las mismas tres rutas: lista, alta y edición. */
+function master(
+  path: string,
+  titles: { list: string; create: string; edit: string },
+  list: Load,
+  form: Load,
+): Routes {
+  return [
+    { path, title: `${titles.list} · Musa`, loadComponent: list },
+    {
+      path: `${path}/new`,
+      title: `${titles.create} · Musa`,
+      loadComponent: form,
+      canDeactivate: [confirmUnsavedChanges],
+    },
+    {
+      path: `${path}/:id/edit`,
+      title: `${titles.edit} · Musa`,
+      loadComponent: form,
+      canDeactivate: [confirmUnsavedChanges],
+    },
+  ];
+}
 
 export const routes: Routes = [
   {
@@ -11,24 +35,37 @@ export const routes: Routes = [
     title: 'Inicio · Musa',
     loadComponent: () => import('./features/home/home-page').then((m) => m.HomePage),
   },
-  {
-    path: 'countries',
-    title: 'Países · Musa',
-    loadComponent: () =>
-      import('./features/organization/countries/countries-page').then((m) => m.CountriesPage),
-  },
-  {
-    path: 'countries/new',
-    title: 'Nuevo país · Musa',
-    loadComponent: countryForm,
-    canDeactivate: [confirmUnsavedChanges],
-  },
-  {
-    path: 'countries/:id/edit',
-    title: 'Editar país · Musa',
-    loadComponent: countryForm,
-    canDeactivate: [confirmUnsavedChanges],
-  },
+  ...master(
+    'countries',
+    { list: 'Países', create: 'Nuevo país', edit: 'Editar país' },
+    () => import('./features/organization/countries-page').then((m) => m.CountriesPage),
+    () => import('./features/organization/country-form-page').then((m) => m.CountryFormPage),
+  ),
+  ...master(
+    'branches',
+    { list: 'Sucursales', create: 'Nueva sucursal', edit: 'Editar sucursal' },
+    () => import('./features/organization/branches-page').then((m) => m.BranchesPage),
+    () => import('./features/organization/branch-form-page').then((m) => m.BranchFormPage),
+  ),
+  ...master(
+    'employees',
+    { list: 'Empleados', create: 'Nuevo empleado', edit: 'Editar empleado' },
+    () => import('./features/organization/employees-page').then((m) => m.EmployeesPage),
+    () => import('./features/organization/employee-form-page').then((m) => m.EmployeeFormPage),
+  ),
+  ...master(
+    'customers',
+    { list: 'Clientes', create: 'Nuevo cliente', edit: 'Editar cliente' },
+    () => import('./features/customers/customers-page').then((m) => m.CustomersPage),
+    () => import('./features/customers/customer-form-page').then((m) => m.CustomerFormPage),
+  ),
+  ...master(
+    'customer-types',
+    { list: 'Tipos de cliente', create: 'Nuevo tipo de cliente', edit: 'Editar tipo de cliente' },
+    () => import('./features/customers/customer-types-page').then((m) => m.CustomerTypesPage),
+    () =>
+      import('./features/customers/customer-type-form-page').then((m) => m.CustomerTypeFormPage),
+  ),
   {
     path: '**',
     title: 'Página no encontrada · Musa',

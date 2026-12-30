@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, contentChild, input, output, TemplateRef } from '@angular/core';
-import { Column } from './list-query';
+import { cellText, Column } from './list-query';
 
 /** Tabla de solo presentación: quien la usa decide qué filas, en qué orden y con qué acciones. */
 @Component({
@@ -23,9 +23,13 @@ import { Column } from './list-query';
               [class.numeric]="column.numeric"
               [attr.aria-sort]="ariaSort(column.key)"
             >
-              <button type="button" (click)="sortChange.emit(nextSort(column.key))">
-                {{ column.label }}<span aria-hidden="true">{{ arrow(column.key) }}</span>
-              </button>
+              @if (sortable()) {
+                <button type="button" (click)="sortChange.emit(nextSort(column.key))">
+                  {{ column.label }}<span aria-hidden="true">{{ arrow(column.key) }}</span>
+                </button>
+              } @else {
+                {{ column.label }}
+              }
             </th>
           }
           <th role="columnheader" scope="col"><span class="visually-hidden">Acciones</span></th>
@@ -36,7 +40,7 @@ import { Column } from './list-query';
           <tr role="row">
             @for (column of columns(); track column.key) {
               <td role="cell" [class.numeric]="column.numeric" [attr.data-label]="column.label">
-                {{ column.value(row) }}
+                {{ text(column, row) }}
               </td>
             }
             <td role="cell" class="actions">
@@ -142,7 +146,10 @@ export class DataTable<T> {
   readonly columns = input.required<readonly Column<T>[]>();
   readonly rows = input.required<readonly T[]>();
   readonly rowId = input.required<(row: T) => number>();
+  /** Las listas que pagina Musa llegan ordenadas y no se reordenan aquí: solo se ordenaría la página visible. */
+  readonly sortable = input(true);
   readonly sort = input<string>('');
+  protected readonly text = cellText;
   readonly sortChange = output<string>();
   protected readonly actions = contentChild.required<TemplateRef<{ $implicit: T }>>('actions');
 

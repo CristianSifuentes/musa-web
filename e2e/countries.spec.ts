@@ -1,8 +1,8 @@
-import { APIRequestContext, expect, Page, test } from '@playwright/test';
+import { APIRequestContext, expect, test } from '@playwright/test';
+import { row, watchConsole } from './support';
 
 const API = '/api/organization/countries';
 const created: number[] = [];
-let problems: string[] = [];
 
 /** Un código libre: Musa no borra, así que otras corridas ya usaron algunos. */
 async function freeCode(request: APIRequestContext): Promise<string> {
@@ -25,18 +25,7 @@ async function newCountry(request: APIRequestContext) {
   return country as { countryId: number; countryCode: string; name: string };
 }
 
-const row = (page: Page, text: string) => page.getByRole('row').filter({ hasText: text });
-
-test.beforeEach(({ page }) => {
-  problems = [];
-  page.on('pageerror', (e) => problems.push(e.message));
-  page.on('console', (m) => {
-    // El navegador anota por su cuenta cada 4xx: las pruebas de error los provocan a propósito.
-    if (m.type() === 'error' && !m.text().startsWith('Failed to load resource'))
-      problems.push(m.text());
-  });
-});
-test.afterEach(() => expect(problems, 'errores en consola').toEqual([]));
+watchConsole();
 test.afterAll(async ({ request }) => {
   for (const id of created) await request.post(`${API}/${id}/retire`);
 });

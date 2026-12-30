@@ -1,7 +1,10 @@
 export interface Column<T> {
   key: string;
   label: string;
+  /** Por lo que se ordena. */
   value: (row: T) => string | number;
+  /** Lo que se ve y se busca, si es distinto (una fecha, por ejemplo). */
+  display?: (row: T) => string;
   numeric?: boolean;
 }
 
@@ -11,6 +14,9 @@ export interface ListPage<T> {
   page: number;
   pages: number;
 }
+
+export const cellText = <T>(column: Column<T>, row: T): string =>
+  column.display ? column.display(row) : String(column.value(row));
 
 /** Sin mayúsculas ni acentos: «mexico» encuentra «México». */
 export const normalize = (text: string): string =>
@@ -30,7 +36,7 @@ export function queryRows<T>(
 ): ListPage<T> {
   const text = normalize(query.text?.trim() ?? '');
   const found = text
-    ? rows.filter((row) => columns.some((c) => normalize(String(c.value(row))).includes(text)))
+    ? rows.filter((row) => columns.some((c) => normalize(cellText(c, row)).includes(text)))
     : [...rows];
 
   const descending = query.sort?.startsWith('-') ?? false;

@@ -2,6 +2,7 @@ import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, pairwise } from 'rxjs';
+import { SECTIONS } from './core/navigation';
 import { ConfirmDialog } from './core/ui/confirm';
 import { ThemeService } from './core/ui/theme';
 import { Toasts } from './core/ui/toasts';
@@ -14,9 +15,11 @@ import { Toasts } from './core/ui/toasts';
     <header>
       <a class="brand" routerLink="/">Musa</a>
       <nav aria-label="Principal">
-        <a routerLink="/countries" routerLinkActive="current" ariaCurrentWhenActive="page"
-          >Países</a
-        >
+        @for (link of links; track link.path) {
+          <a [routerLink]="link.path" routerLinkActive="current" ariaCurrentWhenActive="page">{{
+            link.label
+          }}</a>
+        }
       </nav>
       <button type="button" class="btn small" (click)="theme.toggle()">
         {{ theme.theme() === 'dark' ? 'Tema claro' : 'Tema oscuro' }}
@@ -46,7 +49,8 @@ import { Toasts } from './core/ui/toasts';
     nav {
       display: flex;
       flex: 1;
-      gap: 1rem;
+      flex-wrap: wrap;
+      gap: 0 1rem;
     }
     nav a {
       padding: 0.35rem 0;
@@ -56,6 +60,15 @@ import { Toasts } from './core/ui/toasts';
     nav a.current {
       color: var(--ink);
       box-shadow: inset 0 -2px var(--accent);
+    }
+    @media (max-width: 48rem) {
+      header {
+        justify-content: space-between;
+      }
+      nav {
+        order: 1;
+        flex-basis: 100%;
+      }
     }
     .environment {
       padding: 0.2rem 1rem;
@@ -85,6 +98,7 @@ import { Toasts } from './core/ui/toasts';
 })
 export class App {
   protected readonly theme = inject(ThemeService);
+  protected readonly links = SECTIONS.flatMap((section) => [...section.links]);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {

@@ -25,7 +25,7 @@ import { Toasts } from './core/ui/toasts';
         {{ theme.theme() === 'dark' ? 'Tema claro' : 'Tema oscuro' }}
       </button>
     </header>
-    <p class="environment">Entorno local, sin autenticación</p>
+    <p class="environment">{{ environment }}</p>
     <main #main id="main" tabindex="-1"><router-outlet /></main>
     <app-toasts />
     <app-confirm />
@@ -98,6 +98,10 @@ import { Toasts } from './core/ui/toasts';
 })
 export class App {
   protected readonly theme = inject(ThemeService);
+  /** Fuera de la Mac, el acceso lo controla Cloudflare y los datos son de prueba (D34 de Musa). */
+  protected readonly environment = ['localhost', '127.0.0.1'].includes(location.hostname)
+    ? 'Entorno local, sin autenticación'
+    : 'Demostración con datos ficticios: no escribas datos personales reales';
   protected readonly links = SECTIONS.flatMap((section) => [...section.links]);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 

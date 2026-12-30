@@ -13,6 +13,7 @@ Musa tiene que estar levantada: `tools/verificacion/levantar.sh`, en su reposito
 | Aplicación, en http://localhost:4200 | `npm start` |
 | Pruebas unitarias | `npm test -- --watch=false` |
 | E2E contra Musa real, con el Chrome instalado | `npm run e2e` |
+| E2E sobre la web compilada, servida por el gateway y por su puerta exterior | `E2E_URL=https://localhost:7283 E2E_OUTSIDE=1 npm run e2e` |
 | Comprobar las capas y las rutas | `npm run boundaries` |
 | Compilar | `npm run build` |
 
@@ -28,7 +29,7 @@ Las E2E crean registros con prefijo `E2E-` y los dejan retirados: Musa no borra.
 - **El total lo pone Musa.** Aquí solo se estima.
 - **La URL es el estado de cada lista:** búsqueda, filtro, orden y página.
 - **Los precios no llevan símbolo:** Musa no dice su moneda. Se cambia en `src/app/shared/list/format.ts`.
-- **Sin autenticación**, como Musa en su v1. Solo para uso local.
+- **Sin autenticación propia**, como Musa en su v1. Fuera de la Mac, el acceso lo pone Cloudflare Access (D34 de Musa).
 
 ## Estructura
 

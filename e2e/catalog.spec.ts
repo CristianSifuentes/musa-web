@@ -82,6 +82,9 @@ test('producto: crear, editar, precio, stock, retirar y reactivar', async ({ pag
   await page.getByLabel('Motivo').fill('Rotura');
   await page.getByRole('button', { name: 'Ajustar stock' }).click();
   await expect(page.getByText(`${name}: el stock queda en 3.`)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Últimos ajustes' })).toContainText(
+    /-2 Rotura.*de 5 a 3/,
+  );
 
   // Editar los detalles no toca ni el precio ni el stock.
   await page.getByLabel('Descripción').fill('Óleo sobre tela');

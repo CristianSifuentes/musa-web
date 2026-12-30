@@ -27,6 +27,19 @@ export interface Product {
 export type ProductDetails = Pick<Product, 'productCode' | 'name' | 'categoryId' | 'description'>;
 export type NewProduct = ProductDetails & Pick<Product, 'price' | 'stock'>;
 
+/** Un ajuste manual ya hecho (D33). Lo que mueven los pedidos no está aquí. */
+export interface StockAdjustment {
+  stockAdjustmentId: number;
+  delta: number;
+  oldStock: number;
+  newStock: number;
+  reason: string;
+  /** Instante en UTC. */
+  createdUtc: string;
+}
+export const stockAdjustmentsUrl = (productId: number): string =>
+  `/api/catalog/products/${productId}/stock-adjustments`;
+
 @Injectable({ providedIn: 'root' })
 export class CategoriesApi extends RetirableApi<Category, CategoryInput> {
   constructor() {

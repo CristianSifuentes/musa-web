@@ -1,3 +1,4 @@
+import { httpResource } from '@angular/common/http';
 import { Component, computed, Directive, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -7,12 +8,12 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Product, ProductsApi } from '../../api/catalog';
+import { Product, ProductsApi, StockAdjustment, stockAdjustmentsUrl } from '../../api/catalog';
 import { applyFieldErrors, toApiError } from '../../core/http/api-error';
 import { ToastService } from '../../core/ui/toasts';
 import { Field, InputA11y } from '../../shared/form/field';
 import { integer, money, notBlank } from '../../shared/form/validators';
-import { formatInteger, formatMoney } from '../../shared/list/format';
+import { formatInteger, formatMoment, formatMoney } from '../../shared/list/format';
 
 /** Un cambio pequeño que se aplica sin salir de la página. */
 @Directive()
@@ -121,8 +122,49 @@ export class ProductPriceForm extends QuickForm {
       }
       <div><button class="btn" type="submit" [disabled]="saving()">Ajustar stock</button></div>
     </form>
+    @if (history.hasValue() && history.value().length) {
+      <section class="panel" aria-label="Últimos ajustes">
+        <h2>Últimos ajustes</h2>
+        <ol>
+          @for (row of history.value(); track row.stockAdjustmentId) {
+            <li>
+              <strong>{{ row.delta > 0 ? '+' : '' }}{{ integer(row.delta) }}</strong>
+              {{ row.reason }}
+              <span class="muted"
+                >{{ moment(row.createdUtc) }} · de {{ integer(row.oldStock) }} a
+                {{ integer(row.newStock) }}</span
+              >
+            </li>
+          }
+        </ol>
+      </section>
+    }
   `,
-  styles: QUICK_STYLES,
+  styles: [
+    QUICK_STYLES,
+    `
+      :host {
+        display: grid;
+        gap: 1.25rem;
+      }
+      ol {
+        max-height: 18rem;
+        margin: 0.5rem 0 0;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+      }
+      li {
+        padding: 0.5rem 0;
+        border-top: 1px solid var(--line);
+        overflow-wrap: anywhere;
+      }
+      li span {
+        display: block;
+        font-size: 0.875rem;
+      }
+    `,
+  ],
 })
 export class ProductStockForm extends QuickForm {
   protected readonly form = new FormGroup({
@@ -132,9 +174,22 @@ export class ProductStockForm extends QuickForm {
       ({ value }: AbstractControl<number | null>) =>
         value === 0 ? { zero: 'Un ajuste de 0 no cambia nada.' } : null,
     ]),
-    reason: new FormControl('', { nonNullable: true, validators: notBlank }),
+    reason: new FormControl('', {
+      nonNullable: true,
+      validators: [notBlank, Validators.maxLength(255)],
+    }),
   });
   protected readonly current = computed(() => formatInteger(this.product().stock));
+  protected readonly integer = formatInteger;
+  protected readonly moment = formatMoment;
+  private readonly productId = computed(() => this.product().productId);
+  /** Si no se puede leer, no se enseña: no impide ajustar. */
+  protected readonly history = httpResource<StockAdjustment[]>(
+    () => stockAdjustmentsUrl(this.productId()),
+    {
+      defaultValue: [],
+    },
+  );
   private readonly value = toSignal(this.form.controls.delta.valueChanges, { initialValue: null });
 
   /** Que el stock no quede negativo lo decide Musa: el que se ve aquí puede haber cambiado. */
@@ -148,6 +203,7 @@ export class ProductStockForm extends QuickForm {
   protected async send(product: Product): Promise<string> {
     const { delta, reason } = this.form.getRawValue();
     const saved = await this.api.adjustStock(product.productId, delta!, reason.trim());
+    this.history.reload();
     return `${saved.name}: el stock queda en ${formatInteger(saved.stock)}.`;
   }
 }

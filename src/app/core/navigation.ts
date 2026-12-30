@@ -15,4 +15,11 @@ export const SECTIONS = [
       { path: '/customer-types', label: 'Tipos de cliente', about: 'Cómo se clasifican' },
     ],
   },
+  {
+    title: 'Catálogo',
+    links: [
+      { path: '/products', label: 'Productos', about: 'Lo que se vende, con su precio y su stock' },
+      { path: '/categories', label: 'Categorías', about: 'Cómo se agrupan los productos' },
+    ],
+  },
 ] as const;

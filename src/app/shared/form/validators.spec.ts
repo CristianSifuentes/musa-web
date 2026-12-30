@@ -1,5 +1,14 @@
 import { FormControl } from '@angular/forms';
-import { chosen, countryCode, email, notBlank, notFuture, todayUtc } from './validators';
+import {
+  chosen,
+  countryCode,
+  email,
+  integer,
+  money,
+  notBlank,
+  notFuture,
+  todayUtc,
+} from './validators';
 
 describe('validadores', () => {
   it.each([
@@ -36,4 +45,25 @@ describe('validadores', () => {
 
   it('una referencia sin elegir es obligatoria', () =>
     expect(chosen(new FormControl(0, { nonNullable: true }))).toEqual({ required: true }));
+
+  it.each([
+    [0, true],
+    [10.5, true],
+    [10.25, true],
+    [10.255, false],
+    [99_999_999.99, true],
+    [100_000_000, false],
+    [1e-7, false],
+  ])('precio %d → %s', (value, valid) =>
+    expect(money(new FormControl<number | null>(value)) === null).toBe(valid),
+  );
+
+  it.each([
+    [3, true],
+    [-3, true],
+    [1.5, false],
+    [2_147_483_648, false],
+  ])('entero %d → %s', (value, valid) =>
+    expect(integer(new FormControl<number | null>(value)) === null).toBe(valid),
+  );
 });

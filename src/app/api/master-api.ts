@@ -7,8 +7,12 @@ export abstract class MasterApi<T, TInput> {
   protected readonly http = inject(HttpClient);
   readonly all;
 
-  constructor(protected readonly url: string) {
-    this.all = httpResource<T[]>(() => url);
+  /** `listUrl` solo si la lista se pide con otra dirección que las escrituras. */
+  constructor(
+    protected readonly url: string,
+    listUrl = url,
+  ) {
+    this.all = httpResource<T[]>(() => listUrl);
   }
 
   create(input: TInput): Promise<T> {

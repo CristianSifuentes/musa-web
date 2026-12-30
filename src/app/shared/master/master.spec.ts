@@ -1,5 +1,5 @@
 import { Column, queryRows } from '../list/list-query';
-import { formatDay } from '../list/format';
+import { formatDay, formatMoney } from '../list/format';
 import { agree, statusText } from './noun';
 import { activeOptions, nameLookup } from './options';
 
@@ -51,4 +51,17 @@ it('una fecha se ve en formato local, sin moverse de día, y se ordena por su va
     '2026-01-02',
   ]);
   expect(queryRows(days, [column], { text: '31/12', pageSize: 5 }).rows).toEqual(['2025-12-31']);
+});
+
+it('los precios llevan dos decimales y ningún símbolo, y se ordenan como números', () => {
+  expect(formatMoney(4810.8)).toBe('4,810.80');
+  const column: Column<number> = {
+    key: 'p',
+    label: 'Precio',
+    value: (p) => p,
+    display: formatMoney,
+  };
+  expect(queryRows([100, 9, 1000], [column], { sort: 'p', pageSize: 5 }).rows).toEqual([
+    9, 100, 1000,
+  ]);
 });

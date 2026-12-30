@@ -6,6 +6,7 @@ import { map, startWith, switchMap } from 'rxjs';
 const MESSAGES: Record<string, (detail: { requiredLength?: number }) => string> = {
   required: () => 'Este campo es obligatorio.',
   maxlength: (d) => `Tiene como máximo ${d.requiredLength} caracteres.`,
+  min: () => 'No puede ser negativo.',
 };
 
 /** El primer error visible de un control. El del servidor ya viene escrito; los demás se traducen aquí. */
@@ -47,6 +48,7 @@ function errorOf(control: Signal<AbstractControl>): Signal<string | null> {
   styles: `
     :host {
       display: grid;
+      align-content: start; /* en una fila, un campo con ayuda no estira al de al lado */
       gap: 0.3rem;
     }
     label {

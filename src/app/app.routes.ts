@@ -66,6 +66,18 @@ export const routes: Routes = [
     () =>
       import('./features/customers/customer-type-form-page').then((m) => m.CustomerTypeFormPage),
   ),
+  ...master(
+    'products',
+    { list: 'Productos', create: 'Nuevo producto', edit: 'Editar producto' },
+    () => import('./features/catalog/products-page').then((m) => m.ProductsPage),
+    () => import('./features/catalog/product-form-page').then((m) => m.ProductFormPage),
+  ),
+  ...master(
+    'categories',
+    { list: 'Categorías', create: 'Nueva categoría', edit: 'Editar categoría' },
+    () => import('./features/catalog/categories-page').then((m) => m.CategoriesPage),
+    () => import('./features/catalog/category-form-page').then((m) => m.CategoryFormPage),
+  ),
   {
     path: '**',
     title: 'Página no encontrada · Musa',

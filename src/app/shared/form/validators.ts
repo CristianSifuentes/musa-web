@@ -30,3 +30,22 @@ export const todayUtc = (): string => new Date().toISOString().slice(0, 10);
 export function notFuture(control: AbstractControl<string>): ValidationErrors | null {
   return control.value > todayUtc() ? { notFuture: 'La fecha no puede ser futura.' } : null;
 }
+
+type NumberControl = AbstractControl<number | null>;
+
+/** Hasta 8 enteros y 2 decimales, lo que cabe en la base. Musa redondearía un tercer decimal sin avisar. */
+export function money({ value }: NumberControl): ValidationErrors | null {
+  if (value === null) return null;
+  if (value > 99_999_999.99) return { money: 'El precio es demasiado grande.' };
+  return /^-?\d+(\.\d{1,2})?$/.test(String(value))
+    ? null
+    : { money: 'El precio lleva como máximo dos decimales.' };
+}
+
+/** Lo que cabe en un entero de la base. */
+export function integer({ value }: NumberControl): ValidationErrors | null {
+  if (value === null) return null;
+  return Number.isInteger(value) && Math.abs(value) <= 2_147_483_647
+    ? null
+    : { integer: 'Tiene que ser un número entero.' };
+}

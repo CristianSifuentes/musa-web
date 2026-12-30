@@ -26,6 +26,9 @@ describe('toApiError', () => {
     expect(toApiError(http(status, null)).message).toContain('Musa no responde');
   });
 
+  it('un 401 dice cómo volver a entrar', () =>
+    expect(toApiError(http(401, null)).message).toContain('Recarga'));
+
   it('no enseña cuerpos que no entiende', () => {
     expect(toApiError(http(500, '<html>traza</html>')).message).toBe(
       'Musa no pudo atender la petición (HTTP 500).',

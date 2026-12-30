@@ -28,9 +28,11 @@ export function toApiError(error: unknown): ApiError {
     ? 'Revisa los campos marcados.'
     : typeof body['title'] === 'string'
       ? body['title']
-      : [0, 502, 503, 504].includes(error.status)
-        ? NO_ANSWER
-        : `Musa no pudo atender la petición (HTTP ${error.status}).`;
+      : error.status === 401
+        ? 'Tu acceso a la demostración terminó. Recarga la página para volver a entrar.'
+        : [0, 502, 503, 504].includes(error.status)
+          ? NO_ANSWER
+          : `Musa no pudo atender la petición (HTTP ${error.status}).`;
   return { status: error.status, message, fields };
 }
 

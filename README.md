@@ -29,7 +29,7 @@ Las E2E crean registros con prefijo `E2E-` y los dejan retirados: Musa no borra.
 - **El total lo pone Musa.** Aquí solo se estima.
 - **La URL es el estado de cada lista:** búsqueda, filtro, orden y página.
 - **Los precios no llevan símbolo:** Musa no dice su moneda. Se cambia en `src/app/shared/list/format.ts`.
-- **Sin autenticación propia**, como Musa en su v1. Fuera de la Mac, el acceso lo pone Cloudflare Access (D34 de Musa).
+- **Sin autenticación propia**, como Musa en su v1. Fuera de la Mac, solo entra quien se invita en Tailscale (D34 de Musa).
 
 ## Estructura
 

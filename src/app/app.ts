@@ -98,7 +98,7 @@ import { Toasts } from './core/ui/toasts';
 })
 export class App {
   protected readonly theme = inject(ThemeService);
-  /** Fuera de la Mac, el acceso lo controla Cloudflare y los datos son de prueba (D34 de Musa). */
+  /** Fuera de la Mac, solo entra quien se invita en Tailscale, y los datos son de prueba (D34 de Musa). */
   protected readonly environment = ['localhost', '127.0.0.1'].includes(location.hostname)
     ? 'Entorno local, sin autenticación'
     : 'Demostración con datos ficticios: no escribas datos personales reales';

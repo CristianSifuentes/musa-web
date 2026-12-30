@@ -175,3 +175,13 @@ select {
   min-width: 0;
   font-size: 0.875rem;
 }
+/* Dentro de un formulario, un buscador se ve como un campo más. */
+.form .filter {
+  align-content: start;
+  gap: 0.3rem;
+  font-size: inherit;
+  font-weight: 600;
+}
+.form .filter .input {
+  font-weight: 400;
+}

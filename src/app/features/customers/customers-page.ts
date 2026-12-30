@@ -1,16 +1,11 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  Customer,
-  CUSTOMERS_URL,
-  CustomersApi,
-  CustomerTypesApi,
-  ServerPage,
-} from '../../api/customers';
+import { Customer, CUSTOMERS_URL, CustomersApi, CustomerTypesApi } from '../../api/customers';
 import { CountriesApi } from '../../api/organization';
 import { PAGE_SIZE } from '../../core/config';
-import { Column, ListPage } from '../../shared/list/list-query';
+import { Column } from '../../shared/list/list-query';
+import { positiveInt, ServerPage, visiblePage } from '../../shared/list/server-list';
 import { MasterList, RowInfo } from '../../shared/master/master-list';
 import { statusText } from '../../shared/master/noun';
 import { nameLookup } from '../../shared/master/options';
@@ -74,6 +69,7 @@ export class CustomersPage {
   private readonly countriesApi = inject(CountriesApi);
   private readonly router = inject(Router);
   protected readonly noun = CUSTOMER;
+  protected readonly number = positiveInt;
 
   readonly q = input<string>();
   readonly status = input<string>();
@@ -93,32 +89,17 @@ export class CustomersPage {
   protected readonly customers = httpResource<ServerPage<Customer>>(() => {
     const status = this.status() ?? 'active';
     const params: Record<string, string | number | boolean> = {
-      page: this.number(this.page()) || 1,
+      page: positiveInt(this.page()) || 1,
       pageSize: PAGE_SIZE,
     };
     if (this.q()) params['search'] = this.q()!;
     if (status !== 'all') params['isActive'] = status !== 'retired';
-    if (this.number(this.type_())) params['customerTypeId'] = this.number(this.type_());
-    if (this.number(this.country_())) params['countryId'] = this.number(this.country_());
+    if (positiveInt(this.type_())) params['customerTypeId'] = positiveInt(this.type_());
+    if (positiveInt(this.country_())) params['countryId'] = positiveInt(this.country_());
     return { url: CUSTOMERS_URL, params };
   });
 
-  /** Mientras llega la página siguiente se sigue viendo la anterior, sin parpadeo. */
-  protected readonly list = linkedSignal<
-    ServerPage<Customer> | undefined,
-    ListPage<Customer> | undefined
-  >({
-    source: () => (this.customers.hasValue() ? this.customers.value() : undefined),
-    computation: (page, previous) =>
-      page
-        ? {
-            rows: page.items,
-            total: page.total,
-            page: page.page,
-            pages: Math.max(1, Math.ceil(page.total / page.pageSize)),
-          }
-        : previous?.value,
-  });
+  protected readonly list = visiblePage(this.customers);
 
   protected readonly columns = computed((): Column<Customer>[] => {
     const country = nameLookup(
@@ -158,12 +139,6 @@ export class CustomersPage {
       const list = this.list();
       if (list && !list.rows.length && list.total > 0) this.go({ page: list.pages }, true);
     });
-  }
-
-  /** Un número de la URL; lo que no sea un entero positivo cuenta como ausente. */
-  protected number(text: string | undefined): number {
-    const value = Number(text);
-    return Number.isInteger(value) && value > 0 ? value : 0;
   }
 
   protected filter(key: string, event: Event): void {

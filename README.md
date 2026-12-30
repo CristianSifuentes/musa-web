@@ -2,7 +2,7 @@
 
 Panel para operar las 9 tablas de [Musa](https://github.com/CristianSifuentes/Musa) desde el navegador. Angular 22, sin librerías de interfaz ni de estado.
 
-**Estado:** fase 4 de 6. Están hechos los siete maestros: países, sucursales, empleados, clientes, tipos de cliente, categorías y productos. Faltan los pedidos con su detalle. El plan, el contrato y las decisiones están en Musa, en `docs/musa-v2/16-musa-web.md`.
+**Estado:** fase 5 de 6. Las nueve tablas de Musa se operan desde aquí: los siete maestros y los pedidos con su detalle. Falta el cierre: revisión de accesibilidad, `ARCHITECTURE.md` y CI. El plan, el contrato y las decisiones están en Musa, en `docs/musa-v2/16-musa-web.md`.
 
 ## Ejecutar
 
@@ -23,6 +23,8 @@ Las E2E crean registros con prefijo `E2E-` y los dejan retirados: Musa no borra.
 - **Retirar en vez de borrar** (D28).
 - **Los datos originales de SQLDeep son de solo lectura** (D29). Los límites están en `src/app/core/config.ts`.
 - **Solo se reintentan las lecturas.** Una escritura repetida podría hacerse dos veces.
+- **Reintentar un pedido es seguro.** Cada intento lleva una `Idempotency-Key`; si el contenido no cambia, la clave tampoco, y Musa devuelve el mismo pedido.
+- **El total lo pone Musa.** Aquí solo se estima.
 - **La URL es el estado de cada lista:** búsqueda, filtro, orden y página.
 - **Los precios no llevan símbolo:** Musa no dice su moneda. Se cambia en `src/app/shared/list/format.ts`.
 - **Sin autenticación**, como Musa en su v1. Solo para uso local.

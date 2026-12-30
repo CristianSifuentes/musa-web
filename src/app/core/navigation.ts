@@ -1,6 +1,12 @@
 /** Lo que está construido, agrupado por contexto de Musa. Lo usan el menú y el inicio. */
 export const SECTIONS = [
   {
+    title: 'Ventas',
+    links: [
+      { path: '/orders', label: 'Pedidos', about: 'Crear pedidos y llevarlos hasta la entrega' },
+    ],
+  },
+  {
     title: 'Organización',
     links: [
       { path: '/countries', label: 'Países', about: 'Dónde hay sucursales y clientes' },

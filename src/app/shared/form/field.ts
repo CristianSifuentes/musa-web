@@ -75,6 +75,8 @@ export class Field {
   selector: '[appInput]',
   host: {
     class: 'input',
+    // Con `[id]`, Angular entrega el valor a esta directiva y no al elemento: sin esto, su etiqueta queda suelta.
+    '[id]': 'id()',
     '[attr.aria-invalid]': 'error() ? true : null',
     '[attr.aria-describedby]': 'id() + "-help"',
   },

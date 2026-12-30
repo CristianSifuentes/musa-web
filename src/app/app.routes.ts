@@ -35,6 +35,23 @@ export const routes: Routes = [
     title: 'Inicio · Musa',
     loadComponent: () => import('./features/home/home-page').then((m) => m.HomePage),
   },
+  {
+    path: 'orders',
+    title: 'Pedidos · Musa',
+    loadComponent: () => import('./features/sales/orders-page').then((m) => m.OrdersPage),
+  },
+  {
+    path: 'orders/new',
+    title: 'Nuevo pedido · Musa',
+    loadComponent: () => import('./features/sales/order-form-page').then((m) => m.OrderFormPage),
+    canDeactivate: [confirmUnsavedChanges],
+  },
+  {
+    path: 'orders/:id',
+    title: 'Pedido · Musa',
+    loadComponent: () => import('./features/sales/order-page').then((m) => m.OrderPage),
+    canDeactivate: [confirmUnsavedChanges],
+  },
   ...master(
     'countries',
     { list: 'Países', create: 'Nuevo país', edit: 'Editar país' },

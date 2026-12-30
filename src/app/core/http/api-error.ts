@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormGroup } from '@angular/forms';
+import { FormControl, FormGroup } from '@angular/forms';
+import { TimeoutError } from 'rxjs';
 
 export interface ApiError {
   status: number;
@@ -8,8 +9,11 @@ export interface ApiError {
   fields: Record<string, string>;
 }
 
+const NO_ANSWER = 'Musa no responde. Comprueba que esté levantada y vuelve a intentarlo.';
+
 /** Musa responde ProblemDetails: `title` para el mensaje y, en un 400 de validación, `errors` con claves en PascalCase. */
 export function toApiError(error: unknown): ApiError {
+  if (error instanceof TimeoutError) return { status: 0, message: NO_ANSWER, fields: {} };
   if (!(error instanceof HttpErrorResponse))
     return { status: 0, message: 'Algo falló en la aplicación.', fields: {} };
 
@@ -25,7 +29,7 @@ export function toApiError(error: unknown): ApiError {
     : typeof body['title'] === 'string'
       ? body['title']
       : [0, 502, 503, 504].includes(error.status)
-        ? 'Musa no responde. Comprueba que esté levantada y vuelve a intentarlo.'
+        ? NO_ANSWER
         : `Musa no pudo atender la petición (HTTP ${error.status}).`;
   return { status: error.status, message, fields };
 }
@@ -35,7 +39,8 @@ export function applyFieldErrors(form: FormGroup, fields: Record<string, string>
   const orphans: string[] = [];
   for (const [path, message] of Object.entries(fields)) {
     const control = form.get(path);
-    if (!control) {
+    // Un grupo o una lista no tienen dónde enseñarlo, y marcarlos dejaría el formulario inválido para siempre.
+    if (!(control instanceof FormControl)) {
       orphans.push(message);
       continue;
     }

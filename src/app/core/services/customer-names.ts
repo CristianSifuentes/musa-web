@@ -14,13 +14,19 @@ export class CustomerNames {
     return this.known().get(id) ?? `#${id}`;
   }
 
+  /** Al guardar un cliente: sin esto, los pedidos seguirían con el nombre anterior. */
+  remember({ customerId, firstName, lastName }: Customer): void {
+    this.asked.add(customerId);
+    this.known.update((map) => new Map(map).set(customerId, `${firstName} ${lastName}`));
+  }
+
   load(ids: Iterable<number>): void {
     for (const id of new Set(ids)) {
       if (this.asked.has(id)) continue;
       this.asked.add(id);
       this.http.get<Customer>(`${CUSTOMERS_URL}/${id}`).subscribe({
-        next: (c) =>
-          this.known.update((map) => new Map(map).set(id, `${c.firstName} ${c.lastName}`)),
+        // Si se guardó mientras tanto, esta respuesta puede traer el nombre anterior.
+        next: (c) => !this.known().has(id) && this.remember(c),
         error: () => this.asked.delete(id),
       });
     }

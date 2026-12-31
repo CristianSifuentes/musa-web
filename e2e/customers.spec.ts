@@ -108,3 +108,48 @@ test('un tipo retirado se rechaza aunque el formulario ya estuviera abierto', as
   await expect(page.getByLabel('Tipo de cliente')).toHaveAccessibleDescription(/está retirado/);
   await expect(page.getByLabel('Tipo de cliente')).toBeFocused();
 });
+
+test('el nombre nuevo de un cliente se ve en los pedidos sin recargar la página', async ({
+  page,
+}) => {
+  // Un cliente simulado: la prueba no crea ni cambia ninguno de verdad.
+  const id = 900001;
+  let customer = {
+    customerId: id,
+    firstName: 'Antes',
+    lastName: 'Simulado',
+    email: 'simulado@musa.test',
+    phone: null,
+    countryId: 1,
+    city: 'Puebla',
+    customerTypeId: 1,
+    registeredOn: '2026-12-31',
+    isActive: true,
+  };
+  await page.route(`**/api/customers/customers/${id}`, (route) => {
+    if (route.request().method() === 'PUT')
+      customer = { ...customer, ...(route.request().postDataJSON() as object) };
+    return route.fulfill({ json: customer });
+  });
+  await page.route('**/api/customers/customers?*', (route) =>
+    route.fulfill({ json: { items: [customer], total: 1, page: 1, pageSize: 20 } }),
+  );
+  await page.route('**/api/sales/orders?*', async (route) => {
+    const list = (await (await route.fetch()).json()) as { items: object[] };
+    const items = list.items.map((order) => ({ ...order, customerId: id }));
+    return route.fulfill({ json: { ...list, items } });
+  });
+  // Por el menú, sin recargar: al recargar, el panel olvida los nombres y el fallo no se ve.
+  const visit = (name: string) =>
+    page.getByRole('navigation').getByRole('link', { name, exact: true }).click();
+
+  await page.goto('/orders');
+  await expect(page.getByRole('row').nth(1)).toContainText('Antes Simulado');
+  await visit('Clientes');
+  await page.getByRole('link', { name: 'Editar Antes Simulado' }).click();
+  await page.getByLabel('Nombre').fill('Después');
+  await page.getByRole('button', { name: 'Guardar cliente' }).click();
+  await expect(page.getByText('Después Simulado: guardado.')).toBeVisible();
+  await visit('Pedidos');
+  await expect(page.getByRole('row').nth(1)).toContainText('Después Simulado');
+});

@@ -30,7 +30,9 @@ export class CustomersPage {
   readonly q = input<string>();
   readonly status = input<string>();
   readonly page = input<string>();
+  // eslint-disable-next-line @angular-eslint/no-input-rename -- en la plantilla, el @for ya llama «type» a cada opción
   readonly type_ = input<string | undefined>(undefined, { alias: 'type' });
+  // eslint-disable-next-line @angular-eslint/no-input-rename -- en la plantilla, el @for ya llama «country» a cada opción
   readonly country_ = input<string | undefined>(undefined, { alias: 'country' });
 
   protected readonly types = computed(() =>

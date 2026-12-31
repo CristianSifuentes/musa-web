@@ -12,7 +12,8 @@
     "format:check": "prettier --check src e2e",
     "boundaries": "node tools/boundaries.mjs",
     "shop:sync": "node tools/shop-sync.mjs",
-    "shop:check": "node tools/shop-sync.mjs --check"
+    "shop:check": "node tools/shop-sync.mjs --check",
+    "lint": "eslint ."
   },
   "private": true,
   "packageManager": "npm@11.20.0",
@@ -31,12 +32,18 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "angular-eslint": "^22.9.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.3.0",
     "jsdom": "^31.0.0",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.0.0"
   }
 }

@@ -23,6 +23,7 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: npm run format:check
+      - run: npm run lint
       - run: npm run boundaries
       - run: npm run shop:check
       - run: npm test -- --watch=false

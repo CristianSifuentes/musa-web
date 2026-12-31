@@ -26,6 +26,7 @@ export class OrdersPage {
   private readonly customers = inject(CustomerNames);
 
   readonly status = input<string>();
+  // eslint-disable-next-line @angular-eslint/no-input-rename -- en la plantilla, el @for ya llama «branch» a cada opción
   readonly branch_ = input<string | undefined>(undefined, { alias: 'branch' });
   readonly from = input<string>();
   readonly to = input<string>();

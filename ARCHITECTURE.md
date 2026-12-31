@@ -64,6 +64,7 @@ Arquitectura por funcionalidades (D47 a D49 de Musa).
 | Un componente de lista y uno de formulario para todos los maestros | Copiar cada pantalla | Un maestro necesite algo que obligue a llenarlos de excepciones |
 | El pedido se crea en una sola página | Un asistente por pasos | Los operadores se pierdan en ella |
 | Cada componente en sus archivos: `.ts`, `.html` y, si tiene estilos, `.css` (D46) | Todo en el `.ts` | Angular recomiende otra cosa |
+| ESLint con `angular-eslint` (D51): lee los `.ts` y los `.html`. Un aviso es un error, y cada excepción lleva su motivo | Oxlint y Biome: aún no leen el HTML de Angular | Oxlint lo admita |
 | Tailwind y la hoja de la tienda | Una librería compartida: un tercer proyecto para dos aplicaciones | Haya una tercera aplicación |
 | E2E contra Musa real, sin simularla | Simular la API: pasaría aunque el contrato cambie | Musa se pueda levantar en el CI |
 
@@ -81,7 +82,7 @@ Arquitectura por funcionalidades (D47 a D49 de Musa).
 
 | Qué | Comando | Dónde corre |
 |---|---|---|
-| Formato, fronteras, unitarias y compilación | `format:check`, `boundaries`, `shop:check`, `test`, `build` | CI y local |
+| Formato, lint, fronteras, unitarias y compilación | `format:check`, `lint`, `boundaries`, `shop:check`, `test`, `build` | CI y local |
 | Las 9 tablas contra Musa real | `npm run e2e` | Local |
 | WCAG 2.2 A y AA con axe, en claro y oscuro, y uso con teclado | `npm run e2e -- accessibility` | Local |
 

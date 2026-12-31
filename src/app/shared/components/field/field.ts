@@ -12,7 +12,10 @@ const MESSAGES: Record<string, (detail: { requiredLength?: number }) => string> 
 /** El primer error visible de un control. El del servidor ya viene escrito; los demás se traducen aquí. */
 export function firstError(control: AbstractControl): string | null {
   if (!control.touched || !control.errors) return null;
-  const [key, detail] = Object.entries(control.errors)[0];
+  const [key, detail] = Object.entries(control.errors)[0] as [
+    string,
+    string | { requiredLength?: number },
+  ];
   return typeof detail === 'string'
     ? detail
     : (MESSAGES[key]?.(detail) ?? 'El valor no es válido.');

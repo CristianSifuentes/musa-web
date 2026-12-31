@@ -14,6 +14,7 @@ Musa tiene que estar levantada: `tools/verificacion/levantar.sh`, en su reposito
 | Pruebas unitarias | `npm test -- --watch=false` |
 | E2E contra Musa real, con el Chrome instalado | `npm run e2e` |
 | E2E sobre la web compilada, servida por el gateway y por su puerta exterior | `E2E_URL=https://localhost:7283 E2E_OUTSIDE=1 npm run e2e` |
+| Revisar el código (lint). En VS Code, con la extensión recomendada, avisa al escribir | `npm run lint` |
 | Comprobar las capas y las rutas | `npm run boundaries` |
 | Compilar | `npm run build` |
 

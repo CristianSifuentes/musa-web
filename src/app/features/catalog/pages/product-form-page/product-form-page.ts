@@ -1,19 +1,22 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, untracked, viewChildren } from '@angular/core';
-import {
-  FormControl,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { Component, computed, inject, viewChildren } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 import { FormActions } from '../../../../core/master/form-actions/form-actions';
 import { FormShell } from '../../../../core/master/form-shell/form-shell';
-import { MasterFormPage } from '../../../../core/master/master-form';
+import { MasterSignalForm } from '../../../../core/master/master-signal-form';
 import { ProductsApi } from '../../../../core/services/products-api';
 import { photoOf } from '../../../../core/utils/photos';
-import { Field, InputA11y } from '../../../../shared/components/field/field';
+import { SignalField, SignalInput } from '../../../../shared/components/signal-field/signal-field';
+import { editable } from '../../../../shared/utils/editable';
 import { activeOptions } from '../../../../shared/utils/options';
-import { chosen, integer, money, notBlank } from '../../../../shared/utils/validators';
+import {
+  integer,
+  maxChars,
+  money,
+  notBlank,
+  notEmpty,
+  notNegative,
+} from '../../../../shared/utils/rules';
 import { ProductPriceForm } from '../../components/product-price-form/product-price-form';
 import { ProductStockForm } from '../../components/product-stock-form/product-stock-form';
 import { QuickForm } from '../../components/quick-form/quick-form';
@@ -21,13 +24,24 @@ import { PRODUCT } from '../../models/nouns';
 import { StockAdjustment, stockAdjustmentsUrl } from '../../models/stock-adjustment';
 import { CategoriesApi } from '../../services/categories-api';
 
+interface ProductModel {
+  productCode: string;
+  name: string;
+  /** El id, como texto: una lista desplegable solo da texto. Se convierte al enviar. */
+  categoryId: string;
+  /** En una edición no se enseñan ni se envían: cada uno se cambia aparte. */
+  price: number | null;
+  stock: number | null;
+  description: string;
+}
+
 /** En un alta, precio y stock van con lo demás. Después, cada uno se cambia aparte, como en Musa. */
 @Component({
   selector: 'app-product-form-page',
   imports: [
-    ReactiveFormsModule,
-    Field,
-    InputA11y,
+    FormField,
+    SignalField,
+    SignalInput,
     FormShell,
     FormActions,
     ProductPriceForm,
@@ -36,7 +50,7 @@ import { CategoriesApi } from '../../services/categories-api';
   templateUrl: './product-form-page.html',
   styleUrl: './product-form-page.css',
 })
-export class ProductFormPage extends MasterFormPage {
+export class ProductFormPage extends MasterSignalForm<ProductModel> {
   private readonly api = inject(ProductsApi);
   private readonly categories = inject(CategoriesApi);
   private readonly priceForm = viewChildren(ProductPriceForm);
@@ -45,20 +59,34 @@ export class ProductFormPage extends MasterFormPage {
   protected readonly path = '/products';
   protected readonly photo = photoOf;
 
-  protected readonly form = inject(NonNullableFormBuilder).group({
-    productCode: ['', [notBlank, Validators.maxLength(20)]],
-    name: ['', [notBlank, Validators.maxLength(120)]],
-    categoryId: [0, chosen],
-    price: new FormControl<number | null>(null, [Validators.required, Validators.min(0), money]),
-    stock: new FormControl<number | null>(null, [Validators.required, Validators.min(0), integer]),
-    description: [''],
-  });
-
   protected readonly row = computed(() =>
     this.api.all.hasValue()
       ? this.api.all.value().find((p) => p.productId === this.editing())
       : undefined,
   );
+
+  private readonly model = editable(this.row, (row): ProductModel => ({
+    productCode: row?.productCode ?? '',
+    name: row?.name ?? '',
+    categoryId: row ? String(row.categoryId) : '',
+    price: row?.price ?? null,
+    stock: row?.stock ?? null,
+    description: row?.description ?? '',
+  }));
+  protected readonly form = form(this.model, (p) => {
+    notBlank(p.productCode);
+    maxChars(p.productCode, 20);
+    notBlank(p.name);
+    maxChars(p.name, 120);
+    notBlank(p.categoryId);
+    notEmpty(p.price);
+    notNegative(p.price);
+    money(p.price);
+    notEmpty(p.stock);
+    notNegative(p.stock);
+    integer(p.stock);
+  });
+
   private readonly existing = computed(() => this.row()?.productId);
   /** Si no se puede leer, no se enseña: no impide ajustar. */
   protected readonly history = httpResource<StockAdjustment[]>(() => {
@@ -90,17 +118,11 @@ export class ProductFormPage extends MasterFormPage {
   constructor() {
     super();
     this.categories.all.reload();
-    effect(() => {
-      const row = this.row();
-      // Si los datos se recargan mientras alguien escribe, no se pisa lo que lleva escrito.
-      if (row && untracked(() => !this.form.dirty))
-        this.form.reset({ ...row, description: row.description ?? '' });
-    });
   }
 
   override hasUnsavedChanges(): boolean {
     const quick: QuickForm[] = [...this.priceForm(), ...this.stockForm()];
-    return this.form.dirty || quick.some((form) => form.dirty());
+    return this.form().dirty() || quick.some((form) => form.dirty());
   }
 
   protected reload(): void {
@@ -109,8 +131,13 @@ export class ProductFormPage extends MasterFormPage {
   }
 
   protected async send(id: number | null): Promise<string> {
-    const { productCode, name, categoryId, description, price, stock } = this.form.getRawValue();
-    const details = { productCode, name, categoryId, description: description.trim() || null };
+    const { productCode, name, categoryId, description, price, stock } = this.model();
+    const details = {
+      productCode,
+      name,
+      categoryId: Number(categoryId),
+      description: description.trim() || null,
+    };
     const saved = await (id === null
       ? this.api.create({ ...details, price: price!, stock: stock! })
       : this.api.update(id, details));

@@ -6,10 +6,12 @@ import { AnyField, Refusals } from '../../utils/refusals';
 function errorOf(field: () => AnyField): Signal<string | null> {
   const refusals = inject(Refusals);
   return computed(() => {
+    const refused = refusals.messageOf(field());
+    if (refused) return refused;
     const state = field()();
-    return (
-      refusals.messageOf(field()) ?? (state.touched() ? (state.errors()[0]?.message ?? null) : null)
-    );
+    const [broken] = state.touched() ? state.errors() : [];
+    // Sin mensaje, el aviso es del navegador: un número a medio escribir, por ejemplo «1e».
+    return broken ? (broken.message ?? 'El valor no es válido.') : null;
   });
 }
 

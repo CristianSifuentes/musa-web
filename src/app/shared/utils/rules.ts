@@ -1,4 +1,4 @@
-import { SchemaPath, validate } from '@angular/forms/signals';
+import { min, SchemaPath, validate } from '@angular/forms/signals';
 
 /**
  * Las reglas de los formularios, con su mensaje. Se usan dentro de `form(modelo, (p) => { notBlank(p.name); … })`; si un
@@ -26,10 +26,9 @@ export function maxChars(path: TextPath, max: number): void {
   );
 }
 
+/** La de Angular: además de comprobarlo, le dice al campo que sus flechas no bajen de cero. */
 export function notNegative(path: NumberPath): void {
-  validate(path, ({ value }) =>
-    (value() ?? 0) < 0 ? { kind: 'notNegative', message: 'No puede ser negativo.' } : undefined,
-  );
+  min(path, 0, { message: 'No puede ser negativo.' });
 }
 
 /** La regla del servidor (R-codigo-de-pais). Las minúsculas valen aquí porque se envían en mayúsculas. */

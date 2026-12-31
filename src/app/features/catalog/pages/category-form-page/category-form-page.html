@@ -9,17 +9,12 @@
   [error]="error()"
   (retry)="reload()"
 >
-  <form class="form" [formGroup]="form" (ngSubmit)="save()">
-    <app-field for="name" label="Nombre" [control]="form.controls.name">
-      <input appInput id="name" formControlName="name" autocomplete="off" />
+  <form class="form" novalidate (submit)="save($event)">
+    <app-field for="name" label="Nombre" [field]="form.name">
+      <input appInput id="name" [formField]="form.name" autocomplete="off" />
     </app-field>
-    <app-field
-      for="description"
-      label="Descripción"
-      hint="Opcional"
-      [control]="form.controls.description"
-    >
-      <input appInput id="description" formControlName="description" autocomplete="off" />
+    <app-field for="description" label="Descripción" hint="Opcional" [field]="form.description">
+      <input appInput id="description" [formField]="form.description" autocomplete="off" />
     </app-field>
     <app-form-actions [noun]="noun" [path]="path" [saving]="saving()" [problem]="problem()" />
   </form>

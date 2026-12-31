@@ -208,3 +208,21 @@ test('a 360 px nada se sale de la pantalla', async ({ page, request }) => {
   await page.getByLabel('Precio nuevo').waitFor();
   await page.screenshot({ path: 'test-results/producto.png' });
 });
+
+test('un número a medio escribir se explica, y las flechas no bajan de cero', async ({ page }) => {
+  await page.goto('/products/new');
+  const price = page.getByLabel('Precio');
+  await price.pressSequentially('1e');
+  await price.blur();
+  await expect(price).toHaveAttribute('aria-invalid', 'true');
+  await expect(price).toHaveAccessibleDescription('El valor no es válido.');
+  await price.fill('0');
+  await price.press('ArrowDown');
+  await expect(price).toHaveValue('0');
+  await price.fill('10.255');
+  await price.blur();
+  await expect(price).toHaveAccessibleDescription('El precio lleva como máximo dos decimales.');
+  await price.fill('-1');
+  await price.blur();
+  await expect(price).toHaveAccessibleDescription('No puede ser negativo.');
+});

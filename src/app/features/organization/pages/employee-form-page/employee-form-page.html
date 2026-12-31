@@ -9,35 +9,35 @@
   [error]="error()"
   (retry)="reload()"
 >
-  <form class="form" [formGroup]="form" (ngSubmit)="save()">
+  <form class="form" novalidate (submit)="save($event)">
     <div class="pair">
-      <app-field for="first-name" label="Nombre" [control]="form.controls.firstName">
-        <input appInput id="first-name" formControlName="firstName" autocomplete="off" />
+      <app-field for="first-name" label="Nombre" [field]="form.firstName">
+        <input appInput id="first-name" [formField]="form.firstName" autocomplete="off" />
       </app-field>
-      <app-field for="last-name" label="Apellido" [control]="form.controls.lastName">
-        <input appInput id="last-name" formControlName="lastName" autocomplete="off" />
+      <app-field for="last-name" label="Apellido" [field]="form.lastName">
+        <input appInput id="last-name" [formField]="form.lastName" autocomplete="off" />
       </app-field>
     </div>
-    <app-field for="email" label="Correo" [control]="form.controls.email">
-      <input appInput id="email" formControlName="email" autocomplete="off" type="email" />
+    <app-field for="email" label="Correo" [field]="form.email">
+      <input appInput id="email" [formField]="form.email" autocomplete="off" type="email" />
     </app-field>
-    <app-field for="branch" label="Sucursal" [control]="form.controls.branchId">
-      <select appInput id="branch" formControlName="branchId">
-        <option [ngValue]="0" disabled>Elige una sucursal</option>
+    <app-field for="branch" label="Sucursal" [field]="form.branchId">
+      <select appInput id="branch" [formField]="form.branchId">
+        <option value="" disabled>Elige una sucursal</option>
         @for (option of branchOptions(); track option.id) {
-          <option [ngValue]="option.id">{{ option.label }}</option>
+          <option [value]="option.id">{{ option.label }}</option>
         }
       </select>
     </app-field>
     <div class="pair">
-      <app-field for="job" label="Puesto" [control]="form.controls.jobTitle">
-        <input appInput id="job" formControlName="jobTitle" autocomplete="off" />
+      <app-field for="job" label="Puesto" [field]="form.jobTitle">
+        <input appInput id="job" [formField]="form.jobTitle" autocomplete="off" />
       </app-field>
-      <app-field for="hired" label="Fecha de ingreso" [control]="form.controls.hireDate">
+      <app-field for="hired" label="Fecha de ingreso" [field]="form.hireDate">
         <input
           appInput
           id="hired"
-          formControlName="hireDate"
+          [formField]="form.hireDate"
           autocomplete="off"
           type="date"
           [max]="today"

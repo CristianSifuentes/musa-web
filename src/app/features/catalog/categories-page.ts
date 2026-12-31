@@ -9,23 +9,7 @@ import { CATEGORY } from './nouns';
 @Component({
   selector: 'app-categories-page',
   imports: [MasterList],
-  template: `
-    <app-master-list
-      [noun]="noun"
-      table="categories"
-      path="/categories"
-      retireNote="No se podrá usar en productos nuevos. Los que ya la tienen no cambian, y puedes reactivarla."
-      [columns]="columns()"
-      [info]="info"
-      [setActive]="setActive"
-      [list]="list()"
-      [error]="api.all.error()"
-      [q]="q()"
-      [status]="status()"
-      [sort]="sort() ?? 'name'"
-      (retry)="api.all.reload()"
-    />
-  `,
+  templateUrl: './categories-page.html',
 })
 export class CategoriesPage {
   protected readonly api = inject(CategoriesApi);

@@ -13,35 +13,7 @@ import { PRODUCT } from './nouns';
 @Component({
   selector: 'app-products-page',
   imports: [MasterList],
-  template: `
-    <app-master-list
-      [noun]="noun"
-      table="products"
-      path="/products"
-      retireNote="Dejará de venderse. Los pedidos hechos no cambian, y puedes reactivarlo."
-      [columns]="columns()"
-      [info]="info"
-      [setActive]="setActive"
-      [list]="list()"
-      [error]="api.all.error()"
-      [q]="q()"
-      [status]="status()"
-      [sort]="sort() ?? 'name'"
-      (retry)="api.all.reload()"
-    >
-      <label filter class="filter label-caps">
-        Categoría
-        <select class="input-line control" (change)="filterCategory($event)">
-          <option value="">Todas</option>
-          @for (category of categories(); track category.categoryId) {
-            <option [value]="category.categoryId" [selected]="category.categoryId === categoryId()">
-              {{ category.name }}
-            </option>
-          }
-        </select>
-      </label>
-    </app-master-list>
-  `,
+  templateUrl: './products-page.html',
 })
 export class ProductsPage {
   protected readonly api = inject(ProductsApi);

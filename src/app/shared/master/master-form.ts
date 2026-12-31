@@ -63,33 +63,7 @@ export abstract class MasterFormPage implements HasUnsavedChanges {
 @Component({
   selector: 'app-form-shell',
   imports: [RouterLink],
-  template: `
-    <div class="page-head">
-      <h1 class="text-headline" tabindex="-1">
-        {{ id() === null ? agree('Nuevo') : 'Editar' }} {{ noun().one }}
-      </h1>
-    </div>
-    @if (missing()) {
-      <p class="notice">
-        No existe {{ article() }} {{ noun().one }} {{ id() }}.
-        <a [routerLink]="path()">Volver a {{ noun().many }}</a>
-      </p>
-    } @else if (readOnly()) {
-      <p class="notice">
-        {{ name() || 'Este registro' }} es un dato original de SQLDeep y no se edita aquí.
-        <a [routerLink]="path()">Volver a {{ noun().many }}</a>
-      </p>
-    } @else if (error()) {
-      <div class="notice error" role="alert">
-        <p>{{ message() }}</p>
-        <button type="button" class="link-cta" (click)="retry.emit()">Reintentar</button>
-      </div>
-    } @else if (!ready()) {
-      <p class="text-muted" role="status">Cargando…</p>
-    } @else {
-      <ng-content />
-    }
-  `,
+  templateUrl: './form-shell.html',
 })
 export class FormShell {
   readonly noun = input.required<Noun>();
@@ -114,28 +88,8 @@ export class FormShell {
 @Component({
   selector: 'app-form-actions',
   imports: [RouterLink],
-  template: `
-    @if (problem()) {
-      <p class="notice error" role="alert">{{ problem() }}</p>
-    }
-    <div>
-      <button class="btn btn-primary" type="submit" [disabled]="saving()">
-        {{ saving() ? 'Guardando…' : 'Guardar ' + noun().one }}
-      </button>
-      <a class="btn btn-secondary" [routerLink]="path()">Cancelar</a>
-    </div>
-  `,
-  styles: `
-    :host {
-      display: grid;
-      gap: 1.5rem;
-    }
-    div {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-  `,
+  templateUrl: './form-actions.html',
+  styleUrl: './form-actions.css',
 })
 export class FormActions {
   readonly noun = input.required<Noun>();

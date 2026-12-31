@@ -1,0 +1,39 @@
+<app-master-list
+  [noun]="noun"
+  table="customers"
+  path="/customers"
+  retireNote="No podrá hacer pedidos nuevos. Los que ya hizo no cambian, y puedes reactivarlo."
+  [columns]="columns()"
+  [info]="info"
+  [setActive]="setActive"
+  [list]="list()"
+  [error]="customers.error()"
+  [sortable]="false"
+  [searchDelay]="250"
+  [q]="q()"
+  [status]="status()"
+  (retry)="customers.reload()"
+>
+  <label filter class="filter label-caps">
+    Tipo
+    <select class="input-line control" (change)="filter('type', $event)">
+      <option value="">Todos</option>
+      @for (type of types(); track type.customerTypeId) {
+        <option [value]="type.customerTypeId" [selected]="type.customerTypeId === number(type_())">
+          {{ type.name }}
+        </option>
+      }
+    </select>
+  </label>
+  <label filter class="filter label-caps">
+    País
+    <select class="input-line control" (change)="filter('country', $event)">
+      <option value="">Todos</option>
+      @for (country of countries(); track country.countryId) {
+        <option [value]="country.countryId" [selected]="country.countryId === number(country_())">
+          {{ country.name }}
+        </option>
+      }
+    </select>
+  </label>
+</app-master-list>

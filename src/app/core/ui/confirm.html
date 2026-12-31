@@ -1,0 +1,25 @@
+<dialog
+  #dialog
+  class="motion-safe:animate-dialog-in"
+  aria-labelledby="confirm-title"
+  (close)="closed()"
+>
+  @if (service.request(); as request) {
+    <h2 id="confirm-title" class="text-headline">{{ request.title }}</h2>
+    <p class="text-muted">{{ request.body }}</p>
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" autofocus (click)="service.answer(false)">
+        {{ request.cancel ?? 'Cancelar' }}
+      </button>
+      <button
+        type="button"
+        class="btn"
+        [class.btn-danger]="request.danger"
+        [class.btn-primary]="!request.danger"
+        (click)="service.answer(true)"
+      >
+        {{ request.confirm }}
+      </button>
+    </div>
+  }
+</dialog>

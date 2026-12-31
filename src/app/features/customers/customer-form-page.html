@@ -1,0 +1,52 @@
+<app-form-shell
+  [noun]="noun"
+  table="customers"
+  [path]="path"
+  [id]="editing()"
+  [ready]="ready()"
+  [missing]="missing()"
+  [name]="name()"
+  [error]="error()"
+  (retry)="reload()"
+>
+  <form class="form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="pair">
+      <app-field for="first-name" label="Nombre" [control]="form.controls.firstName">
+        <input appInput id="first-name" formControlName="firstName" autocomplete="off" />
+      </app-field>
+      <app-field for="last-name" label="Apellido" [control]="form.controls.lastName">
+        <input appInput id="last-name" formControlName="lastName" autocomplete="off" />
+      </app-field>
+    </div>
+    <div class="pair">
+      <app-field for="email" label="Correo" [control]="form.controls.email">
+        <input appInput id="email" formControlName="email" autocomplete="off" type="email" />
+      </app-field>
+      <app-field for="phone" label="Teléfono" hint="Opcional" [control]="form.controls.phone">
+        <input appInput id="phone" formControlName="phone" autocomplete="off" type="tel" />
+      </app-field>
+    </div>
+    <div class="pair">
+      <app-field for="country" label="País" [control]="form.controls.countryId">
+        <select appInput id="country" formControlName="countryId">
+          <option [ngValue]="0" disabled>Elige un país</option>
+          @for (option of countryOptions(); track option.id) {
+            <option [ngValue]="option.id">{{ option.label }}</option>
+          }
+        </select>
+      </app-field>
+      <app-field for="city" label="Ciudad" [control]="form.controls.city">
+        <input appInput id="city" formControlName="city" autocomplete="off" />
+      </app-field>
+    </div>
+    <app-field for="type" label="Tipo de cliente" [control]="form.controls.customerTypeId">
+      <select appInput id="type" formControlName="customerTypeId">
+        <option [ngValue]="0" disabled>Elige un tipo</option>
+        @for (option of typeOptions(); track option.id) {
+          <option [ngValue]="option.id">{{ option.label }}</option>
+        }
+      </select>
+    </app-field>
+    <app-form-actions [noun]="noun" [path]="path" [saving]="saving()" [problem]="problem()" />
+  </form>
+</app-form-shell>

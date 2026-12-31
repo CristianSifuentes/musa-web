@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 const root = resolve(process.argv[2] ?? 'src/app');
 const files = readdirSync(root, { recursive: true })
   .map(String)
-  .filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'))
+  .filter((f) => /\.(ts|html)$/.test(f) && !f.endsWith('.spec.ts'))
   .map((f) => f.replaceAll('\\', '/'));
 
 const layerOf = (file) => file.split('/')[0];
@@ -35,6 +35,8 @@ for (const file of files) {
     problems.push(`${file}: solo se habla con el gateway, por rutas relativas y vigentes`);
   if (/api-?key/i.test(code)) problems.push(`${file}: una clave no puede ir en el navegador`);
   if (/(:|<|as)\s*any\b/.test(code)) problems.push(`${file}: usa «any»`);
+  if (file.endsWith('.ts') && /^\s*(template|styles):/m.test(code))
+    problems.push(`${file}: el HTML y los estilos van en su propio archivo (templateUrl, styleUrl)`);
   if (layer === 'features' && /\bHttpClient\b/.test(code))
     problems.push(`${file}: las escrituras van en src/app/api, no en una pantalla`);
 }

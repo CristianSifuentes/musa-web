@@ -36,25 +36,8 @@ function errorOf(control: Signal<AbstractControl>): Signal<string | null> {
 /** Etiqueta, ayuda y error de un campo. El control va dentro, con `appInput` y el mismo id que `for`. */
 @Component({
   selector: 'app-field',
-  template: `
-    <label class="label-caps" [attr.for]="for()">{{ label() }}</label>
-    <ng-content />
-    @if (error(); as message) {
-      <p class="text-error" [id]="for() + '-help'">{{ message }}</p>
-    } @else if (hint()) {
-      <p class="text-muted" [id]="for() + '-help'">{{ hint() }}</p>
-    }
-  `,
-  styles: `
-    :host {
-      display: grid;
-      align-content: start; /* en una fila, un campo con ayuda no estira al de al lado */
-    }
-    p {
-      margin-top: 0.4rem;
-      font-size: 0.75rem;
-    }
-  `,
+  templateUrl: './field.html',
+  styleUrl: './field.css',
 })
 export class Field {
   readonly for = input.required<string>();

@@ -11,23 +11,7 @@ import { EMPLOYEE } from './nouns';
 @Component({
   selector: 'app-employees-page',
   imports: [MasterList],
-  template: `
-    <app-master-list
-      [noun]="noun"
-      table="employees"
-      path="/employees"
-      retireNote="No podrá atender pedidos nuevos. Los que ya atendió no cambian, y puedes reactivarlo."
-      [columns]="columns()"
-      [info]="info"
-      [setActive]="setActive"
-      [list]="list()"
-      [error]="api.all.error()"
-      [q]="q()"
-      [status]="status()"
-      [sort]="sort() ?? 'name'"
-      (retry)="api.all.reload()"
-    />
-  `,
+  templateUrl: './employees-page.html',
 })
 export class EmployeesPage {
   protected readonly api = inject(EmployeesApi);

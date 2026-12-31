@@ -1,0 +1,21 @@
+nav ul {
+  justify-content: safe center; /* centrado si cabe; si no, empieza por la izquierda y se desplaza */
+}
+main {
+  min-height: 60vh;
+}
+main:focus {
+  outline: none;
+}
+.skip {
+  position: absolute;
+  top: -4rem;
+  left: 1rem;
+  z-index: 20;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--color-ink);
+  background: var(--color-canvas);
+}
+.skip:focus {
+  top: 0.5rem;
+}

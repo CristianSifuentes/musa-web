@@ -9,34 +9,7 @@ import { CATEGORY } from './nouns';
 @Component({
   selector: 'app-category-form-page',
   imports: [ReactiveFormsModule, Field, InputA11y, FormShell, FormActions],
-  template: `
-    <app-form-shell
-      [noun]="noun"
-      table="categories"
-      [path]="path"
-      [id]="editing()"
-      [ready]="ready()"
-      [missing]="missing()"
-      [name]="name()"
-      [error]="error()"
-      (retry)="reload()"
-    >
-      <form class="form" [formGroup]="form" (ngSubmit)="save()">
-        <app-field for="name" label="Nombre" [control]="form.controls.name">
-          <input appInput id="name" formControlName="name" autocomplete="off" />
-        </app-field>
-        <app-field
-          for="description"
-          label="Descripción"
-          hint="Opcional"
-          [control]="form.controls.description"
-        >
-          <input appInput id="description" formControlName="description" autocomplete="off" />
-        </app-field>
-        <app-form-actions [noun]="noun" [path]="path" [saving]="saving()" [problem]="problem()" />
-      </form>
-    </app-form-shell>
-  `,
+  templateUrl: './category-form-page.html',
 })
 export class CategoryFormPage extends MasterFormPage {
   private readonly api = inject(CategoriesApi);

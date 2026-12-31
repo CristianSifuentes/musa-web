@@ -51,43 +51,11 @@ export abstract class QuickForm {
   }
 }
 
-const QUICK_STYLES = `
-  h2 {
-    font-size: 1.25rem;
-  }
-  strong {
-    font-variant-numeric: tabular-nums;
-  }
-`;
-
 @Component({
   selector: 'app-product-price-form',
   imports: [ReactiveFormsModule, Field, InputA11y],
-  template: `
-    <form class="panel form" [formGroup]="form" (ngSubmit)="save()">
-      <h2>Precio</h2>
-      <p>
-        Actual: <strong>{{ current() }}</strong>
-      </p>
-      <app-field
-        for="new-price"
-        label="Precio nuevo"
-        hint="Los pedidos ya hechos conservan el suyo"
-        [control]="form.controls.price"
-      >
-        <input appInput id="new-price" type="number" step="any" min="0" formControlName="price" />
-      </app-field>
-      @if (problem()) {
-        <p class="notice error" role="alert">{{ problem() }}</p>
-      }
-      <div>
-        <button class="btn btn-secondary" type="submit" [disabled]="saving()">
-          Cambiar precio
-        </button>
-      </div>
-    </form>
-  `,
-  styles: QUICK_STYLES,
+  templateUrl: './product-price-form.html',
+  styleUrl: './product-quick-forms.css',
 })
 export class ProductPriceForm extends QuickForm {
   protected readonly form = new FormGroup({
@@ -104,73 +72,8 @@ export class ProductPriceForm extends QuickForm {
 @Component({
   selector: 'app-product-stock-form',
   imports: [ReactiveFormsModule, Field, InputA11y],
-  template: `
-    <form class="panel form" [formGroup]="form" (ngSubmit)="save()">
-      <h2>Stock</h2>
-      <p>
-        Actual: <strong>{{ current() }}</strong>
-      </p>
-      <app-field
-        for="delta"
-        label="Unidades que entran o salen"
-        [hint]="hint()"
-        [control]="form.controls.delta"
-      >
-        <input appInput id="delta" type="number" step="1" formControlName="delta" />
-      </app-field>
-      <app-field for="reason" label="Motivo" [control]="form.controls.reason">
-        <input appInput id="reason" formControlName="reason" autocomplete="off" />
-      </app-field>
-      @if (problem()) {
-        <p class="notice error" role="alert">{{ problem() }}</p>
-      }
-      <div>
-        <button class="btn btn-secondary" type="submit" [disabled]="saving()">Ajustar stock</button>
-      </div>
-    </form>
-    @if (history.hasValue() && history.value().length) {
-      <section class="panel" aria-label="Últimos ajustes">
-        <h2>Últimos ajustes</h2>
-        <ol>
-          @for (row of history.value(); track row.stockAdjustmentId) {
-            <li>
-              <strong>{{ row.delta > 0 ? '+' : '' }}{{ integer(row.delta) }}</strong>
-              {{ row.reason }}
-              <span class="text-muted"
-                >{{ moment(row.createdUtc) }} · de {{ integer(row.oldStock) }} a
-                {{ integer(row.newStock) }}</span
-              >
-            </li>
-          }
-        </ol>
-      </section>
-    }
-  `,
-  styles: [
-    QUICK_STYLES,
-    `
-      :host {
-        display: grid;
-        gap: 1.25rem;
-      }
-      ol {
-        max-height: 18rem;
-        margin: 0.5rem 0 0;
-        padding: 0;
-        overflow-y: auto;
-        list-style: none;
-      }
-      li {
-        padding: 0.5rem 0;
-        border-top: 1px solid var(--color-line);
-        overflow-wrap: anywhere;
-      }
-      li span {
-        display: block;
-        font-size: 0.875rem;
-      }
-    `,
-  ],
+  templateUrl: './product-stock-form.html',
+  styleUrls: ['./product-quick-forms.css', './product-stock-form.css'],
 })
 export class ProductStockForm extends QuickForm {
   protected readonly form = new FormGroup({

@@ -1,0 +1,8 @@
+:host {
+  display: grid;
+  align-content: start; /* en una fila, un campo con ayuda no estira al de al lado */
+}
+p {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+}

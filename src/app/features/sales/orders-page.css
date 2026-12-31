@@ -1,0 +1,16 @@
+.count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding: 1rem 0 0.25rem;
+}
+.note {
+  margin-left: auto;
+  font-size: 0.75rem;
+}
+@media (width < 48rem) {
+  .note {
+    flex-basis: 100%;
+  }
+}

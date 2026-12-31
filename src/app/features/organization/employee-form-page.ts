@@ -10,57 +10,7 @@ import { EMPLOYEE } from './nouns';
 @Component({
   selector: 'app-employee-form-page',
   imports: [ReactiveFormsModule, Field, InputA11y, FormShell, FormActions],
-  template: `
-    <app-form-shell
-      [noun]="noun"
-      table="employees"
-      [path]="path"
-      [id]="editing()"
-      [ready]="ready()"
-      [missing]="missing()"
-      [name]="name()"
-      [error]="error()"
-      (retry)="reload()"
-    >
-      <form class="form" [formGroup]="form" (ngSubmit)="save()">
-        <div class="pair">
-          <app-field for="first-name" label="Nombre" [control]="form.controls.firstName">
-            <input appInput id="first-name" formControlName="firstName" autocomplete="off" />
-          </app-field>
-          <app-field for="last-name" label="Apellido" [control]="form.controls.lastName">
-            <input appInput id="last-name" formControlName="lastName" autocomplete="off" />
-          </app-field>
-        </div>
-        <app-field for="email" label="Correo" [control]="form.controls.email">
-          <input appInput id="email" formControlName="email" autocomplete="off" type="email" />
-        </app-field>
-        <app-field for="branch" label="Sucursal" [control]="form.controls.branchId">
-          <select appInput id="branch" formControlName="branchId">
-            <option [ngValue]="0" disabled>Elige una sucursal</option>
-            @for (option of branchOptions(); track option.id) {
-              <option [ngValue]="option.id">{{ option.label }}</option>
-            }
-          </select>
-        </app-field>
-        <div class="pair">
-          <app-field for="job" label="Puesto" [control]="form.controls.jobTitle">
-            <input appInput id="job" formControlName="jobTitle" autocomplete="off" />
-          </app-field>
-          <app-field for="hired" label="Fecha de ingreso" [control]="form.controls.hireDate">
-            <input
-              appInput
-              id="hired"
-              formControlName="hireDate"
-              autocomplete="off"
-              type="date"
-              [max]="today"
-            />
-          </app-field>
-        </div>
-        <app-form-actions [noun]="noun" [path]="path" [saving]="saving()" [problem]="problem()" />
-      </form>
-    </app-form-shell>
-  `,
+  templateUrl: './employee-form-page.html',
 })
 export class EmployeeFormPage extends MasterFormPage {
   private readonly api = inject(EmployeesApi);

@@ -9,23 +9,7 @@ import { COUNTRY } from './nouns';
 @Component({
   selector: 'app-countries-page',
   imports: [MasterList],
-  template: `
-    <app-master-list
-      [noun]="noun"
-      table="countries"
-      path="/countries"
-      retireNote="No se podrá usar en sucursales ni clientes nuevos. Lo que ya lo usa no cambia, y puedes reactivarlo."
-      [columns]="columns()"
-      [info]="info"
-      [setActive]="setActive"
-      [list]="list()"
-      [error]="api.all.error()"
-      [q]="q()"
-      [status]="status()"
-      [sort]="sort() ?? 'name'"
-      (retry)="api.all.reload()"
-    />
-  `,
+  templateUrl: './countries-page.html',
 })
 export class CountriesPage {
   protected readonly api = inject(CountriesApi);

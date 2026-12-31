@@ -38,59 +38,8 @@ export class ConfirmService {
 /** Un solo diálogo para toda la aplicación. El `<dialog>` nativo ya atrapa el foco y lo devuelve al cerrar. */
 @Component({
   selector: 'app-confirm',
-  template: `
-    <dialog
-      #dialog
-      class="motion-safe:animate-dialog-in"
-      aria-labelledby="confirm-title"
-      (close)="closed()"
-    >
-      @if (service.request(); as request) {
-        <h2 id="confirm-title" class="text-headline">{{ request.title }}</h2>
-        <p class="text-muted">{{ request.body }}</p>
-        <div class="actions">
-          <button type="button" class="btn btn-secondary" autofocus (click)="service.answer(false)">
-            {{ request.cancel ?? 'Cancelar' }}
-          </button>
-          <button
-            type="button"
-            class="btn"
-            [class.btn-danger]="request.danger"
-            [class.btn-primary]="!request.danger"
-            (click)="service.answer(true)"
-          >
-            {{ request.confirm }}
-          </button>
-        </div>
-      }
-    </dialog>
-  `,
-  styles: `
-    dialog {
-      width: min(32rem, calc(100vw - 2rem));
-      margin: auto;
-      padding: clamp(1.5rem, 5vw, 2.5rem);
-      border: 1px solid var(--color-line);
-      background: var(--color-canvas);
-      color: var(--color-ink);
-      overflow-wrap: anywhere;
-    }
-    dialog::backdrop {
-      background: rgb(0 0 0 / 55%);
-    }
-    p {
-      margin: 1rem 0 1.75rem;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 0.75rem;
-    }
-    .btn {
-      white-space: normal;
-    }
-  `,
+  templateUrl: './confirm.html',
+  styleUrl: './confirm.css',
 })
 export class ConfirmDialog {
   protected readonly service = inject(ConfirmService);

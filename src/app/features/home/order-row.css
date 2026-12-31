@@ -1,0 +1,15 @@
+a {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--color-line);
+  transition:
+    background-color 0.2s,
+    padding 0.2s;
+}
+a:hover {
+  padding-inline: 0.75rem;
+  background: var(--color-surface);
+}

@@ -1,0 +1,23 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  align-items: start;
+  gap: 3rem clamp(2rem, 6vw, 6rem);
+}
+.side {
+  display: grid;
+  gap: 1.25rem;
+}
+img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+@media (width < 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  img {
+    max-width: 22rem;
+  }
+}

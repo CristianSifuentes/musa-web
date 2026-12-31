@@ -31,7 +31,7 @@ El proxy solo existe en desarrollo. Para publicar, la aplicación y el gateway t
 | `api` | Tipos y clientes HTTP, un archivo por contexto de Musa | `shared`, `core` |
 | `features` | Pantallas, una carpeta por contexto. Ninguna importa a otra | `api`, `shared`, `core` |
 
-`npm run boundaries` lo comprueba, y también que no haya direcciones absolutas, rutas obsoletas, claves ni `any`.
+`npm run boundaries` lo comprueba, y también que no haya direcciones absolutas, rutas obsoletas, claves ni `any`, en los `.ts` y en los `.html`, y que ningún componente lleve su HTML o sus estilos dentro del `.ts`.
 
 ## Dónde vive cada cosa
 
@@ -57,6 +57,7 @@ El proxy solo existe en desarrollo. Para publicar, la aplicación y el gateway t
 | Solo lo que trae Angular: signals, `httpResource` y formularios reactivos | NgRx y una librería de componentes: más peso y nada que lo pida | Varias pantallas compartan estado que no venga de Musa |
 | Un componente de lista y uno de formulario para todos los maestros | Copiar cada pantalla | Un maestro necesite algo que obligue a llenarlos de excepciones |
 | El pedido se crea en una sola página | Un asistente por pasos | Los operadores se pierdan en ella |
+| Cada componente en sus archivos: `.ts`, `.html` y, si tiene estilos, `.css` (D46) | Todo en el `.ts` | Angular recomiende otra cosa |
 | Tailwind y la hoja de la tienda | Una librería compartida: un tercer proyecto para dos aplicaciones | Haya una tercera aplicación |
 | E2E contra Musa real, sin simularla | Simular la API: pasaría aunque el contrato cambie | Musa se pueda levantar en el CI |
 

@@ -1,0 +1,52 @@
+<!-- Los roles se escriben porque en pantallas estrechas las filas pasan a ser fichas y el navegador los perdería. -->
+<table role="table">
+  <caption class="sr-only">
+    {{
+      caption()
+    }}
+  </caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      @for (column of columns(); track column.key) {
+        <th
+          class="label-caps"
+          role="columnheader"
+          scope="col"
+          [class.numeric]="column.numeric"
+          [attr.aria-sort]="ariaSort(column.key)"
+        >
+          @if (sortable()) {
+            <button type="button" (click)="sortChange.emit(nextSort(column.key))">
+              {{ column.label }}<span aria-hidden="true">{{ arrow(column.key) }}</span>
+            </button>
+          } @else {
+            {{ column.label }}
+          }
+        </th>
+      }
+      <th role="columnheader" scope="col"><span class="sr-only">Acciones</span></th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    @for (row of rows(); track rowId()(row)) {
+      <tr role="row">
+        @for (column of columns(); track column.key) {
+          <td role="cell" [class.numeric]="column.numeric" [attr.data-label]="column.label">
+            @if (column.mark; as mark) {
+              <app-status-mark [mark]="mark(row)" [label]="text(column, row)" />
+            } @else if (column.thumb; as thumb) {
+              <span class="pictured"
+                ><app-thumb [image]="thumb(row)" />{{ text(column, row) }}</span
+              >
+            } @else {
+              {{ text(column, row) }}
+            }
+          </td>
+        }
+        <td role="cell" class="actions">
+          <ng-container *ngTemplateOutlet="actions(); context: { $implicit: row }" />
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

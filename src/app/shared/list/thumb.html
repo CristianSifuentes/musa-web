@@ -1,0 +1,5 @@
+@if (image().src; as src) {
+  <img [src]="src" alt="" loading="lazy" />
+} @else {
+  <span class="text-muted" aria-hidden="true">{{ image().initials }}</span>
+}

@@ -10,42 +10,7 @@ import { BRANCH } from './nouns';
 @Component({
   selector: 'app-branch-form-page',
   imports: [ReactiveFormsModule, Field, InputA11y, FormShell, FormActions],
-  template: `
-    <app-form-shell
-      [noun]="noun"
-      table="branches"
-      [path]="path"
-      [id]="editing()"
-      [ready]="ready()"
-      [missing]="missing()"
-      [name]="name()"
-      [error]="error()"
-      (retry)="reload()"
-    >
-      <form class="form" [formGroup]="form" (ngSubmit)="save()">
-        <app-field for="name" label="Nombre" [control]="form.controls.name">
-          <input appInput id="name" formControlName="name" autocomplete="off" />
-        </app-field>
-        <div class="pair">
-          <app-field for="country" label="País" [control]="form.controls.countryId">
-            <select appInput id="country" formControlName="countryId">
-              <option [ngValue]="0" disabled>Elige un país</option>
-              @for (option of countryOptions(); track option.id) {
-                <option [ngValue]="option.id">{{ option.label }}</option>
-              }
-            </select>
-          </app-field>
-          <app-field for="city" label="Ciudad" [control]="form.controls.city">
-            <input appInput id="city" formControlName="city" autocomplete="off" />
-          </app-field>
-        </div>
-        <app-field for="address" label="Dirección" [control]="form.controls.address">
-          <input appInput id="address" formControlName="address" autocomplete="off" />
-        </app-field>
-        <app-form-actions [noun]="noun" [path]="path" [saving]="saving()" [problem]="problem()" />
-      </form>
-    </app-form-shell>
-  `,
+  templateUrl: './branch-form-page.html',
 })
 export class BranchFormPage extends MasterFormPage {
   private readonly api = inject(BranchesApi);

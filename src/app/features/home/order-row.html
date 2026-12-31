@@ -1,0 +1,9 @@
+<a [routerLink]="['/orders', order().orderId]">
+  <span>{{ order().orderId }}</span>
+  <span class="who"
+    >{{ customers.name(order().customerId) }}
+    <span class="block truncate text-muted">{{ pieces() }}&nbsp;</span></span
+  >
+  <span class="tabular-nums">{{ total() }}</span>
+  <span class="link-cta max-sm:hidden" aria-hidden="true">Abrir</span>
+</a>

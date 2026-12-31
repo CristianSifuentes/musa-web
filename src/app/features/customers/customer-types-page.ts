@@ -9,23 +9,7 @@ import { CUSTOMER_TYPE } from './nouns';
 @Component({
   selector: 'app-customer-types-page',
   imports: [MasterList],
-  template: `
-    <app-master-list
-      [noun]="noun"
-      table="customerTypes"
-      path="/customer-types"
-      retireNote="No se podrá usar en clientes nuevos. Los que ya lo tienen no cambian, y puedes reactivarlo."
-      [columns]="columns()"
-      [info]="info"
-      [setActive]="setActive"
-      [list]="list()"
-      [error]="api.all.error()"
-      [q]="q()"
-      [status]="status()"
-      [sort]="sort() ?? 'name'"
-      (retry)="api.all.reload()"
-    />
-  `,
+  templateUrl: './customer-types-page.html',
 })
 export class CustomerTypesPage {
   protected readonly api = inject(CustomerTypesApi);

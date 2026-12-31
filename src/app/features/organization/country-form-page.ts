@@ -9,61 +9,8 @@ import { COUNTRY } from './nouns';
 @Component({
   selector: 'app-country-form-page',
   imports: [ReactiveFormsModule, Field, InputA11y, FormShell, FormActions],
-  template: `
-    <app-form-shell
-      [noun]="noun"
-      table="countries"
-      [path]="path"
-      [id]="editing()"
-      [ready]="ready()"
-      [missing]="missing()"
-      [name]="name()"
-      [error]="error()"
-      (retry)="reload()"
-    >
-      <form class="form" [formGroup]="form" (ngSubmit)="save()">
-        <app-field
-          for="code"
-          label="Código"
-          hint="Dos letras (ISO 3166-1), por ejemplo MX"
-          [control]="form.controls.countryCode"
-        >
-          <input
-            appInput
-            id="code"
-            formControlName="countryCode"
-            autocomplete="off"
-            class="code"
-            maxlength="2"
-          />
-        </app-field>
-        <app-field for="name" label="Nombre" [control]="form.controls.name">
-          <input appInput id="name" formControlName="name" autocomplete="off" />
-        </app-field>
-        <app-field for="continent" label="Continente" [control]="form.controls.continent">
-          <input
-            appInput
-            id="continent"
-            formControlName="continent"
-            autocomplete="off"
-            list="continents"
-          />
-        </app-field>
-        <datalist id="continents">
-          @for (name of continents(); track name) {
-            <option [value]="name"></option>
-          }
-        </datalist>
-        <app-form-actions [noun]="noun" [path]="path" [saving]="saving()" [problem]="problem()" />
-      </form>
-    </app-form-shell>
-  `,
-  styles: `
-    .code {
-      width: 6rem;
-      text-transform: uppercase;
-    }
-  `,
+  templateUrl: './country-form-page.html',
+  styleUrl: './country-form-page.css',
 })
 export class CountryFormPage extends MasterFormPage {
   private readonly api = inject(CountriesApi);

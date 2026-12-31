@@ -1,0 +1,20 @@
+<form class="panel form" [formGroup]="form" (ngSubmit)="save()">
+  <h2>Precio</h2>
+  <p>
+    Actual: <strong>{{ current() }}</strong>
+  </p>
+  <app-field
+    for="new-price"
+    label="Precio nuevo"
+    hint="Los pedidos ya hechos conservan el suyo"
+    [control]="form.controls.price"
+  >
+    <input appInput id="new-price" type="number" step="any" min="0" formControlName="price" />
+  </app-field>
+  @if (problem()) {
+    <p class="notice error" role="alert">{{ problem() }}</p>
+  }
+  <div>
+    <button class="btn btn-secondary" type="submit" [disabled]="saving()">Cambiar precio</button>
+  </div>
+</form>

@@ -10,34 +10,8 @@ import { formatMoney } from '../../shared/list/format';
 @Component({
   selector: 'app-order-row',
   imports: [RouterLink],
-  template: `
-    <a [routerLink]="['/orders', order().orderId]">
-      <span>{{ order().orderId }}</span>
-      <span class="who"
-        >{{ customers.name(order().customerId) }}
-        <span class="block truncate text-muted">{{ pieces() }}&nbsp;</span></span
-      >
-      <span class="tabular-nums">{{ total() }}</span>
-      <span class="link-cta max-sm:hidden" aria-hidden="true">Abrir</span>
-    </a>
-  `,
-  styles: `
-    a {
-      display: grid;
-      grid-template-columns: 3.5rem minmax(0, 1fr) auto auto;
-      align-items: center;
-      gap: 1.25rem;
-      padding: 0.95rem 0;
-      border-bottom: 1px solid var(--color-line);
-      transition:
-        background-color 0.2s,
-        padding 0.2s;
-    }
-    a:hover {
-      padding-inline: 0.75rem;
-      background: var(--color-surface);
-    }
-  `,
+  templateUrl: './order-row.html',
+  styleUrl: './order-row.css',
 })
 export class OrderRow {
   readonly order = input.required<OrderSummary>();

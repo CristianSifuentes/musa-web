@@ -1,0 +1,72 @@
+<a class="skip" href="#main" (click)="skip($event)">Saltar al contenido</a>
+<p
+  class="label-caps bg-ink px-4 py-2 text-center text-canvas dark:border-b dark:border-line dark:bg-surface dark:text-ink"
+>
+  {{ environment }}
+</p>
+<header class="sticky top-0 z-10 border-b border-line bg-canvas">
+  <div class="page-container grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-3.5">
+    <div>
+      @if (shop) {
+        <a class="link-cta max-sm:hidden" [href]="shop" target="_blank" rel="noopener"
+          >Ver la tienda<span class="sr-only"> (se abre en otra pestaña)</span
+          ><span aria-hidden="true"> ↗</span></a
+        >
+      }
+    </div>
+    <a
+      class="text-2xl font-light tracking-[0.08em] uppercase select-none md:text-4xl"
+      routerLink="/"
+      aria-label="Musa, inicio del panel"
+      >Musa</a
+    >
+    <div class="flex items-center justify-end gap-6">
+      <span class="label-caps text-muted max-sm:hidden" aria-hidden="true">Panel</span>
+      <button
+        type="button"
+        class="cursor-pointer p-1 transition-colors hover:text-muted"
+        aria-label="Tema oscuro"
+        [attr.aria-pressed]="theme.theme() === 'dark'"
+        (click)="theme.toggle()"
+      >
+        <svg
+          class="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          @if (theme.theme() === 'dark') {
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+            />
+          } @else {
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+          }
+        </svg>
+      </button>
+    </div>
+  </div>
+  <nav #nav class="border-t border-line" aria-label="Principal">
+    <ul class="page-container no-scrollbar flex gap-6 overflow-x-auto py-2.5 lg:gap-8">
+      @for (link of links; track link.path) {
+        <li>
+          <a
+            class="block py-0.5 whitespace-nowrap transition-colors hover:text-muted"
+            [routerLink]="link.path"
+            routerLinkActive="font-semibold"
+            ariaCurrentWhenActive="page"
+            >{{ link.label }}</a
+          >
+        </li>
+      }
+    </ul>
+  </nav>
+</header>
+<main #main id="main" class="page-container pb-20" tabindex="-1"><router-outlet /></main>
+<app-toasts />
+<app-confirm />

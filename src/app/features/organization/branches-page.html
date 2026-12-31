@@ -1,0 +1,15 @@
+<app-master-list
+  [noun]="noun"
+  table="branches"
+  path="/branches"
+  retireNote="No se podrá usar en pedidos de mostrador nuevos. Sus empleados y pedidos no cambian, y puedes reactivarla."
+  [columns]="columns()"
+  [info]="info"
+  [setActive]="setActive"
+  [list]="list()"
+  [error]="api.all.error()"
+  [q]="q()"
+  [status]="status()"
+  [sort]="sort() ?? 'name'"
+  (retry)="api.all.reload()"
+/>

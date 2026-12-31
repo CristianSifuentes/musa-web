@@ -1,0 +1,8 @@
+<div role="status" aria-live="polite">
+  @for (toast of service.toasts(); track toast.id) {
+    <div class="toast motion-safe:animate-fade-in" [class.error]="toast.error">
+      <span>{{ toast.text }}</span>
+      <button type="button" class="link-cta" (click)="service.dismiss(toast.id)">Cerrar</button>
+    </div>
+  }
+</div>

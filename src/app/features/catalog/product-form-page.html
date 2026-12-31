@@ -1,0 +1,66 @@
+<app-form-shell
+  [noun]="noun"
+  table="products"
+  [path]="path"
+  [id]="editing()"
+  [ready]="ready()"
+  [missing]="missing()"
+  [name]="row()?.name ?? ''"
+  [error]="error()"
+  (retry)="reload()"
+>
+  <div class="layout">
+    <form class="form" [formGroup]="form" (ngSubmit)="save()">
+      <div class="pair">
+        <app-field
+          for="code"
+          label="Código"
+          hint="Único, hasta 20 caracteres"
+          [control]="form.controls.productCode"
+        >
+          <input appInput id="code" formControlName="productCode" autocomplete="off" />
+        </app-field>
+        <app-field for="category" label="Categoría" [control]="form.controls.categoryId">
+          <select appInput id="category" formControlName="categoryId">
+            <option [ngValue]="0" disabled>Elige una categoría</option>
+            @for (option of categoryOptions(); track option.id) {
+              <option [ngValue]="option.id">{{ option.label }}</option>
+            }
+          </select>
+        </app-field>
+      </div>
+      <app-field for="name" label="Nombre" [control]="form.controls.name">
+        <input appInput id="name" formControlName="name" autocomplete="off" />
+      </app-field>
+      @if (editing() === null) {
+        <div class="pair">
+          <app-field for="price" label="Precio" [control]="form.controls.price">
+            <input appInput id="price" type="number" step="any" min="0" formControlName="price" />
+          </app-field>
+          <app-field for="stock" label="Stock inicial" [control]="form.controls.stock">
+            <input appInput id="stock" type="number" step="1" min="0" formControlName="stock" />
+          </app-field>
+        </div>
+      }
+      <app-field
+        for="description"
+        label="Descripción"
+        hint="Opcional"
+        [control]="form.controls.description"
+      >
+        <textarea appInput id="description" rows="4" formControlName="description"></textarea>
+      </app-field>
+      <app-form-actions [noun]="noun" [path]="path" [saving]="saving()" [problem]="problem()" />
+    </form>
+
+    @if (editing() !== null && row(); as product) {
+      <div class="side">
+        @if (photo(product.productCode); as src) {
+          <img [src]="src" [alt]="'Foto de ' + product.name" />
+        }
+        <app-product-price-form [product]="product" />
+        <app-product-stock-form [product]="product" />
+      </div>
+    }
+  </div>
+</app-form-shell>

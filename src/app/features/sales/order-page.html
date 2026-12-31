@@ -1,0 +1,174 @@
+<div class="page-head">
+  <div>
+    <a class="link-cta" routerLink="/orders">Volver a pedidos</a>
+    <h1 class="text-headline mt-3" tabindex="-1">Pedido {{ id() }}</h1>
+  </div>
+  <button type="button" class="link-cta" (click)="resource.reload()">Actualizar</button>
+</div>
+
+@if (missing()) {
+  <p class="notice">
+    Ventas no tiene el pedido {{ id() }}. Los 200 pedidos históricos de SQLDeep solo están en
+    Reportes.
+    <a routerLink="/orders">Volver a pedidos</a>
+  </p>
+} @else if (resource.error(); as error) {
+  <p class="notice error" role="alert">{{ message(error) }}</p>
+} @else if (order(); as order) {
+  <div class="layout">
+    <section aria-label="Datos del pedido">
+      @if (steps().length) {
+        <ol class="steps" aria-label="Avance">
+          @for (step of steps(); track step.label) {
+            <li [class]="step.state" [attr.aria-current]="step.state === 'now' ? 'step' : null">
+              <span class="label-caps" [class.text-muted]="step.state === 'pending'">{{
+                step.label
+              }}</span>
+              <span class="text-muted">{{ STEP_TEXT[step.state] }}</span>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="notice stopped">
+          <app-status-mark [mark]="mark(order)" [label]="label(order)" />
+        </p>
+      }
+      <dl>
+        @if (order.reason) {
+          <div>
+            <dt class="label-caps text-muted">Motivo</dt>
+            <dd>{{ order.reason }}</dd>
+          </div>
+        }
+        <div>
+          <dt class="label-caps text-muted">Fecha</dt>
+          <dd>{{ moment(order.orderDate) }}</dd>
+        </div>
+        <div>
+          <dt class="label-caps text-muted">Cliente</dt>
+          <dd>{{ customers.name(order.customerId) }}</dd>
+        </div>
+        @if (order.branchId !== null) {
+          <div>
+            <dt class="label-caps text-muted">Sucursal</dt>
+            <dd>{{ branch()(order.branchId) }}</dd>
+          </div>
+          <div>
+            <dt class="label-caps text-muted">Empleado</dt>
+            <dd>{{ employee()(order.employeeId!) }}</dd>
+          </div>
+        }
+        @if (order.delivery; as to) {
+          <div>
+            <dt class="label-caps text-muted">Envío</dt>
+            <dd>{{ to.street }}, {{ to.city }}, {{ to.country }}</dd>
+          </div>
+        }
+        @if (order.trackingNumber) {
+          <div>
+            <dt class="label-caps text-muted">Guía</dt>
+            <dd>{{ order.trackingNumber }}</dd>
+          </div>
+        }
+        @if (order.notes) {
+          <div>
+            <dt class="label-caps text-muted">Notas</dt>
+            <dd>{{ order.notes }}</dd>
+          </div>
+        }
+      </dl>
+      <div class="scroll">
+        <table>
+          <caption class="sr-only">
+            Productos del pedido
+          </caption>
+          <thead>
+            <tr>
+              <th class="label-caps" scope="col">Producto</th>
+              <th class="label-caps" scope="col">Cantidad</th>
+              <th class="label-caps" scope="col">Precio</th>
+              <th class="label-caps" scope="col">Importe</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of order.lines; track line.orderLineId) {
+              <tr>
+                <td>
+                  <span class="piece">
+                    @if (code(line.productId); as code) {
+                      <app-thumb [image]="thumb(code)" />
+                    }
+                    {{ product()(line.productId) }}
+                  </span>
+                </td>
+                <td>{{ integer(line.quantity) }}</td>
+                <td>{{ money(line.unitPrice) }}</td>
+                <td>{{ money(line.quantity * line.unitPrice) }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th class="label-caps" scope="row" colspan="3">Total</th>
+              <td>
+                <strong>{{ money(order.total) }}</strong>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="side panel" aria-label="Acciones">
+      @if (problem()) {
+        <p class="notice error" role="alert">{{ problem() }}</p>
+      }
+      @if (!actions().length) {
+        <p>Este pedido ya terminó: no admite cambios.</p>
+      }
+      @if (can('pay')) {
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="pay(order)">
+          Marcar como pagado
+        </button>
+      }
+      @if (can('dispatch')) {
+        <form class="form" [formGroup]="dispatchForm" (ngSubmit)="dispatch(order)">
+          <app-field
+            for="tracking"
+            label="Número de guía"
+            [control]="dispatchForm.controls.trackingNumber"
+          >
+            <input appInput id="tracking" formControlName="trackingNumber" autocomplete="off" />
+          </app-field>
+          <div>
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">Despachar</button>
+          </div>
+        </form>
+      }
+      @if (can('complete')) {
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="complete(order)">
+          Marcar como completado
+        </button>
+      }
+      @if (can('cancel')) {
+        <form class="form" [formGroup]="cancelForm" (ngSubmit)="cancel(order)">
+          <app-field
+            for="reason"
+            label="Motivo de la cancelación"
+            hint="Opcional"
+            [control]="cancelForm.controls.reason"
+          >
+            <input appInput id="reason" formControlName="reason" autocomplete="off" />
+          </app-field>
+          <div>
+            <button type="submit" class="btn btn-danger" [disabled]="busy()">
+              Cancelar pedido
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+  </div>
+} @else {
+  <p class="text-muted" role="status">Cargando el pedido…</p>
+}

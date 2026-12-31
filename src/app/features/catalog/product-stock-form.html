@@ -1,0 +1,40 @@
+<form class="panel form" [formGroup]="form" (ngSubmit)="save()">
+  <h2>Stock</h2>
+  <p>
+    Actual: <strong>{{ current() }}</strong>
+  </p>
+  <app-field
+    for="delta"
+    label="Unidades que entran o salen"
+    [hint]="hint()"
+    [control]="form.controls.delta"
+  >
+    <input appInput id="delta" type="number" step="1" formControlName="delta" />
+  </app-field>
+  <app-field for="reason" label="Motivo" [control]="form.controls.reason">
+    <input appInput id="reason" formControlName="reason" autocomplete="off" />
+  </app-field>
+  @if (problem()) {
+    <p class="notice error" role="alert">{{ problem() }}</p>
+  }
+  <div>
+    <button class="btn btn-secondary" type="submit" [disabled]="saving()">Ajustar stock</button>
+  </div>
+</form>
+@if (history.hasValue() && history.value().length) {
+  <section class="panel" aria-label="Últimos ajustes">
+    <h2>Últimos ajustes</h2>
+    <ol>
+      @for (row of history.value(); track row.stockAdjustmentId) {
+        <li>
+          <strong>{{ row.delta > 0 ? '+' : '' }}{{ integer(row.delta) }}</strong>
+          {{ row.reason }}
+          <span class="text-muted"
+            >{{ moment(row.createdUtc) }} · de {{ integer(row.oldStock) }} a
+            {{ integer(row.newStock) }}</span
+          >
+        </li>
+      }
+    </ol>
+  </section>
+}

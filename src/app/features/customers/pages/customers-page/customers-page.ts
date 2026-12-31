@@ -7,7 +7,7 @@ import { CountriesApi } from '../../../../core/services/countries-api';
 import { PAGE_SIZE } from '../../../../core/utils/config';
 import { Column } from '../../../../shared/utils/list-query';
 import { statusText } from '../../../../shared/utils/noun';
-import { nameLookup } from '../../../../shared/utils/options';
+import { activeOptions, nameLookup } from '../../../../shared/utils/options';
 import { positiveInt, ServerPage, visiblePage } from '../../../../shared/utils/server-list';
 import { CUSTOMER } from '../../models/nouns';
 import { CustomerTypesApi } from '../../services/customer-types-api';
@@ -39,8 +39,23 @@ export class CustomersPage {
     this.typesApi.all.hasValue() ? this.typesApi.all.value() : [],
   );
   protected readonly countries = computed(() =>
-    (this.countriesApi.all.hasValue() ? [...this.countriesApi.all.value()] : []).sort((a, b) =>
-      a.name.localeCompare(b.name, 'es'),
+    this.countriesApi.all.hasValue() ? this.countriesApi.all.value() : [],
+  );
+  /** Los filtros ofrecen lo activo. Lo retirado solo aparece si la URL ya lo traía. */
+  protected readonly typeOptions = computed(() =>
+    activeOptions(
+      this.types(),
+      (t) => t.customerTypeId,
+      (t) => t.name,
+      positiveInt(this.type_()),
+    ),
+  );
+  protected readonly countryOptions = computed(() =>
+    activeOptions(
+      this.countries(),
+      (c) => c.countryId,
+      (c) => c.name,
+      positiveInt(this.country_()),
     ),
   );
 

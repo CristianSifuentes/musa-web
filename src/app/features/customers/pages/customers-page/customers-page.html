@@ -18,9 +18,9 @@
     Tipo
     <select class="input-line control" (change)="filter('type', $event)">
       <option value="">Todos</option>
-      @for (type of types(); track type.customerTypeId) {
-        <option [value]="type.customerTypeId" [selected]="type.customerTypeId === number(type_())">
-          {{ type.name }}
+      @for (type of typeOptions(); track type.id) {
+        <option [value]="type.id" [selected]="type.id === number(type_())">
+          {{ type.label }}
         </option>
       }
     </select>
@@ -29,9 +29,9 @@
     País
     <select class="input-line control" (change)="filter('country', $event)">
       <option value="">Todos</option>
-      @for (country of countries(); track country.countryId) {
-        <option [value]="country.countryId" [selected]="country.countryId === number(country_())">
-          {{ country.name }}
+      @for (country of countryOptions(); track country.id) {
+        <option [value]="country.id" [selected]="country.id === number(country_())">
+          {{ country.label }}
         </option>
       }
     </select>

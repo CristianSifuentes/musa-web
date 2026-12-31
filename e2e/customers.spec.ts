@@ -153,3 +153,25 @@ test('el nombre nuevo de un cliente se ve en los pedidos sin recargar la página
   await visit('Pedidos');
   await expect(page.getByRole('row').nth(1)).toContainText('Después Simulado');
 });
+
+test('los filtros ofrecen lo activo, y un enlace con algo retirado sigue filtrando', async ({
+  page,
+  request,
+}) => {
+  type Row = { name: string; isActive: boolean; customerTypeId: number };
+  const types = await json<Row[]>(request.get(TYPES));
+  const countries = await json<Row[]>(request.get('/api/organization/countries'));
+  const active = (rows: Row[]) => rows.filter((r) => r.isActive).length + 1; // y «Todos»
+
+  await page.goto('/customers');
+  await expect(page.getByLabel('Tipo').locator('option')).toHaveCount(active(types));
+  await expect(page.getByLabel('País').locator('option')).toHaveCount(active(countries));
+
+  const retired = await post<Row>(request, TYPES, { name: unique('E2E-T') });
+  await request.post(`${TYPES}/${retired.customerTypeId}/retire`);
+  await page.goto(`/customers?type=${retired.customerTypeId}`);
+  await expect(page.getByLabel('Tipo').locator('option:checked')).toHaveText(
+    `${retired.name} (fuera de uso)`,
+  );
+  await expect(page.getByText('Ningún cliente coincide')).toBeVisible();
+});

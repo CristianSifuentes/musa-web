@@ -11,7 +11,7 @@ import { isOriginal, MasterTable } from '../utils/config';
 @Directive({ host: { '(window:beforeunload)': 'warnOnClose($event)' } })
 export abstract class MasterFormPage implements HasUnsavedChanges {
   private readonly router = inject(Router);
-  private readonly toasts = inject(ToastService);
+  protected readonly toasts = inject(ToastService);
 
   /** De la ruta; sin id, es un alta. */
   readonly id = input<string>();

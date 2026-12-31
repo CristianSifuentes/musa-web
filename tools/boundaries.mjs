@@ -43,6 +43,9 @@ for (const file of files) {
     problems.push(
       `${file}: el HTML y los estilos van en su propio archivo (templateUrl, styleUrl)`,
     );
+  // Las piezas solo reciben y emiten; quien se conecta a los servicios es la página (D49).
+  if (/(^|\/)components\//.test(file) && /httpResource|\/services\//.test(code))
+    problems.push(`${file}: un componente no llama a servicios; lo hace la página`);
   if (/\bHttpClient\b/.test(code) && !/(^|\/)services\//.test(file))
     problems.push(`${file}: las escrituras van en un servicio`);
 }

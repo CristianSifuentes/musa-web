@@ -1,22 +1,20 @@
-import { Directive, inject, input, signal } from '@angular/core';
+import { Directive, input, output, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Product } from '../../../core/models/product';
-import { ProductsApi } from '../../../core/services/products-api';
-import { ToastService } from '../../../core/services/toasts';
 import { applyFieldErrors, toApiError } from '../../../core/utils/api-error';
 
-/** Un cambio pequeño que se aplica sin salir de la página. */
+/** Un cambio pequeño que se aplica sin salir de la página. Quien la usa lo envía a Musa y avisa del resultado. */
 @Directive()
 export abstract class QuickForm {
-  protected readonly api = inject(ProductsApi);
-  private readonly toasts = inject(ToastService);
   readonly product = input.required<Product>();
+  /** Ya se aplicó: lo que hay que contar. */
+  readonly done = output<string>();
   protected readonly saving = signal(false);
   protected readonly problem = signal('');
 
   protected abstract readonly form: FormGroup;
-  /** Aplica el cambio en Musa y devuelve lo que se avisa. */
-  protected abstract send(product: Product): Promise<string>;
+  /** Pide el cambio y devuelve lo que se avisa. */
+  protected abstract send(): Promise<string>;
 
   dirty(): boolean {
     return this.form.dirty;
@@ -29,9 +27,9 @@ export abstract class QuickForm {
     this.saving.set(true);
     this.problem.set('');
     try {
-      const message = await this.send(this.product());
+      const message = await this.send();
       this.form.reset();
-      this.toasts.success(message);
+      this.done.emit(message);
     } catch (error) {
       const { message, fields } = toApiError(error);
       this.problem.set([message, ...applyFieldErrors(this.form, fields)].join(' '));

@@ -22,14 +22,19 @@ flowchart LR
 
 El proxy solo existe en desarrollo. Para publicar, la aplicación y el gateway tienen que compartir dominio, o el gateway activar CORS.
 
-## Capas
+## Carpetas
 
-| Capa | Contiene | Puede importar |
+Arquitectura por funcionalidades (D47 a D49 de Musa).
+
+| Carpeta | Contiene | Puede importar |
 |---|---|---|
-| `core` | Configuración, errores, reintentos, menú, tema, avisos y confirmaciones | Nada de las demás |
-| `shared` | Lista y formulario de maestro, tabla, campos y validadores | `core` |
-| `api` | Tipos y clientes HTTP, un archivo por contexto de Musa | `shared`, `core` |
-| `features` | Pantallas, una carpeta por contexto. Ninguna importa a otra | `api`, `shared`, `core` |
+| `core` | Lo que existe una sola vez o usan varias: cabecera y avisos (`layout`), datos y estado (`services`), tipos (`models`), la lista y el formulario comunes (`master`), `guards`, `interceptors` y `utils` | `shared` |
+| `shared` | Piezas que solo se ven (`components`) y funciones sin estado (`utils`) | Nada, salvo tipos de `core/models` |
+| `features/<nombre>` | `pages`, `components`, `services`, `models` y sus rutas | `core`, `shared`. **Nunca otra funcionalidad** |
+
+- **Lo que usa una sola funcionalidad vive en ella.** En cuanto lo necesita otra, sube a `core`.
+- **Una página se conecta a los servicios; un componente solo recibe y emite.**
+- `app.routes.ts` tiene una línea por dirección, y cada funcionalidad se carga al entrar en ella.
 
 `npm run boundaries` lo comprueba, y también que no haya direcciones absolutas, rutas obsoletas, claves ni `any`, en los `.ts` y en los `.html`, y que ningún componente lleve su HTML o sus estilos dentro del `.ts`.
 
@@ -39,16 +44,16 @@ El proxy solo existe en desarrollo. Para publicar, la aplicación y el gateway t
 |---|---|---|
 | Estado de una lista | La URL | Se comparte, se recarga y «atrás» funciona |
 | Datos de Musa | `httpResource` | Los maestros se cargan enteros; clientes y pedidos, por páginas |
-| Errores | `core/http/api-error.ts` | Cada mensaje va a su campo; el resto, a un aviso |
-| Reintentos | `core/http/retry-reads.ts` | Solo lecturas |
-| No duplicar pedidos | `features/sales/order-rules.ts` | La misma compra conserva su `Idempotency-Key` |
-| Acciones de un pedido | `features/sales/order-rules.ts` | Copia de la tabla de estados de Musa |
-| Datos de SQLDeep (D29) | `core/config.ts` | El último id original de cada tabla |
-| Moneda | `shared/list/format.ts` | Sin símbolo, por decisión |
+| Errores | `core/utils/api-error.ts` | Cada mensaje va a su campo; el resto, a un aviso |
+| Reintentos | `core/interceptors/retry-reads.ts` | Solo lecturas |
+| No duplicar pedidos | `features/sales/models/order-rules.ts` | La misma compra conserva su `Idempotency-Key` |
+| Acciones de un pedido | `features/sales/models/order-rules.ts` | Copia de la tabla de estados de Musa |
+| Datos de SQLDeep (D29) | `core/utils/config.ts` | El último id original de cada tabla |
+| Moneda | `shared/utils/format.ts` | Sin símbolo, por decisión |
 | Diseño (D41) | `styles/shop.css` | Copia exacta de la hoja de la tienda. No se edita: `npm run shop:sync` la trae y `npm run shop:check` avisa si se separan |
 | Lo propio del panel (D42) | `styles/panel.css` | Tablas, campos y botones más compactos, con los colores de la tienda |
-| Estados (D43) | `features/sales/order-rules.ts`, `shared/list/status-mark.ts` | Símbolo y palabra, nunca solo color |
-| Fotos (D44) | `public/pieces`, `core/photos.ts` | Copiadas de la tienda, por código de producto |
+| Estados (D43) | `features/sales/models/order-rules.ts`, `shared/components/status-mark.ts` | Símbolo y palabra, nunca solo color |
+| Fotos (D44) | `public/pieces`, `core/utils/photos.ts` | Copiadas de la tienda, por código de producto |
 
 ## Decisiones
 

@@ -23,26 +23,25 @@ Las E2E crean registros con prefijo `E2E-` y los dejan retirados: Musa no borra.
 
 - **Solo habla con el gateway público.** En desarrollo, `proxy.conf.json` le envía `/api` y `/health`: Musa no tiene CORS.
 - **Retirar en vez de borrar** (D28).
-- **Los datos originales de SQLDeep son de solo lectura** (D29). Los límites están en `src/app/core/config.ts`.
+- **Los datos originales de SQLDeep son de solo lectura** (D29). Los límites están en `src/app/core/utils/config.ts`.
 - **Solo se reintentan las lecturas.** Una escritura repetida podría hacerse dos veces.
 - **Reintentar un pedido es seguro.** Cada intento lleva una `Idempotency-Key`; si el contenido no cambia, la clave tampoco, y Musa devuelve el mismo pedido.
 - **El total lo pone Musa.** Aquí solo se estima.
 - **La URL es el estado de cada lista:** búsqueda, filtro, orden y página.
-- **Los precios no llevan símbolo:** Musa no dice su moneda. Se cambia en `src/app/shared/list/format.ts`.
+- **Los precios no llevan símbolo:** Musa no dice su moneda. Se cambia en `src/app/shared/utils/format.ts`.
 - **Sin autenticación propia**, como Musa en su v1. Fuera de la Mac, solo entra quien tiene el código (D35 de Musa).
 
 ## Estructura
 
 | Carpeta | Contiene |
 |---|---|
-| `src/app/core` | Configuración, HTTP y errores, menú, tema, avisos y confirmaciones |
-| `src/app/api` | Los clientes HTTP, un archivo por contexto de Musa. Solo lectura y escritura, sin pantallas |
-| `src/app/shared` | Lista y formulario de maestro, tabla, paginador, campos y validadores |
-| `src/app/features` | Una carpeta por contexto de Musa. Una feature no importa a otra |
+| `src/app/core` | Lo que existe una sola vez o usan varias: cabecera, servicios, tipos, y la lista y el formulario comunes |
+| `src/app/shared` | Piezas que solo se ven: tabla, paginador, campos. No llaman a servicios |
+| `src/app/features` | Una carpeta por contexto de Musa, con sus páginas, componentes, servicios, tipos y rutas. Una no importa a otra |
 
 ## Añadir un maestro
 
-1. Su tipo y su cliente en `src/app/api`: `RetirableApi` si Musa tiene rutas para retirar, `ActiveFlagApi` si el estado va en el `PUT`.
-2. Una página con `app-master-list` y otra que extienda `MasterFormPage`. `branches-page.ts` y `branch-form-page.ts` sirven de modelo.
-3. Sus rutas con `master(...)` y su enlace en `core/navigation.ts`.
+1. Su tipo en `models` y su cliente en `services` de su funcionalidad, o en `core` si lo usan varias: `RetirableApi` si Musa tiene rutas para retirar, `ActiveFlagApi` si el estado va en el `PUT`.
+2. En `pages`, una página con `app-master-list` y otra que extienda `MasterFormPage`. `branches-page.ts` y `branch-form-page.ts` sirven de modelo.
+3. Sus rutas con `masterRoutes(...)` en las de su funcionalidad, una línea en `app.routes.ts` y su enlace en `core/utils/navigation.ts`.
 4. Su E2E, con los ayudantes de `e2e/support.ts`.

@@ -58,8 +58,17 @@
         @if (photo(product.productCode); as src) {
           <img [src]="src" [alt]="'Foto de ' + product.name" />
         }
-        <app-product-price-form [product]="product" />
-        <app-product-stock-form [product]="product" />
+        <app-product-price-form
+          [product]="product"
+          [change]="changePrice"
+          (done)="toasts.success($event)"
+        />
+        <app-product-stock-form
+          [product]="product"
+          [adjust]="adjustStock"
+          [history]="history.hasValue() ? history.value() : []"
+          (done)="toasts.success($event)"
+        />
       </div>
     }
   </div>

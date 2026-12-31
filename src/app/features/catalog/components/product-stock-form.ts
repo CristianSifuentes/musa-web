@@ -1,5 +1,4 @@
-import { httpResource } from '@angular/common/http';
-import { Component, computed } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -12,7 +11,7 @@ import { Product } from '../../../core/models/product';
 import { Field, InputA11y } from '../../../shared/components/field';
 import { formatInteger, formatMoment } from '../../../shared/utils/format';
 import { integer, notBlank } from '../../../shared/utils/validators';
-import { StockAdjustment, stockAdjustmentsUrl } from '../models/stock-adjustment';
+import { StockAdjustment } from '../models/stock-adjustment';
 import { QuickForm } from './quick-form';
 
 @Component({
@@ -22,6 +21,9 @@ import { QuickForm } from './quick-form';
   styleUrls: ['./quick-form.css', './product-stock-form.css'],
 })
 export class ProductStockForm extends QuickForm {
+  readonly adjust = input.required<(delta: number, reason: string) => Promise<Product>>();
+  /** Los últimos ajustes; vacío si no hay o no se pudieron leer. */
+  readonly history = input<readonly StockAdjustment[]>([]);
   protected readonly form = new FormGroup({
     delta: new FormControl<number | null>(null, [
       Validators.required,
@@ -37,14 +39,6 @@ export class ProductStockForm extends QuickForm {
   protected readonly current = computed(() => formatInteger(this.product().stock));
   protected readonly integer = formatInteger;
   protected readonly moment = formatMoment;
-  private readonly productId = computed(() => this.product().productId);
-  /** Si no se puede leer, no se enseña: no impide ajustar. */
-  protected readonly history = httpResource<StockAdjustment[]>(
-    () => stockAdjustmentsUrl(this.productId()),
-    {
-      defaultValue: [],
-    },
-  );
   private readonly value = toSignal(this.form.controls.delta.valueChanges, { initialValue: null });
 
   /** Que el stock no quede negativo lo decide Musa: el que se ve aquí puede haber cambiado. */
@@ -55,10 +49,9 @@ export class ProductStockForm extends QuickForm {
       : 'Negativo para restar, por ejemplo -2';
   });
 
-  protected async send(product: Product): Promise<string> {
+  protected async send(): Promise<string> {
     const { delta, reason } = this.form.getRawValue();
-    const saved = await this.api.adjustStock(product.productId, delta!, reason.trim());
-    this.history.reload();
+    const saved = await this.adjust()(delta!, reason.trim());
     return `${saved.name}: el stock queda en ${formatInteger(saved.stock)}.`;
   }
 }

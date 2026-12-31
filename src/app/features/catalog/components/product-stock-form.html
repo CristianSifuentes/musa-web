@@ -21,11 +21,11 @@
     <button class="btn btn-secondary" type="submit" [disabled]="saving()">Ajustar stock</button>
   </div>
 </form>
-@if (history.hasValue() && history.value().length) {
+@if (history().length) {
   <section class="panel" aria-label="Últimos ajustes">
     <h2>Últimos ajustes</h2>
     <ol>
-      @for (row of history.value(); track row.stockAdjustmentId) {
+      @for (row of history(); track row.stockAdjustmentId) {
         <li>
           <strong>{{ row.delta > 0 ? '+' : '' }}{{ integer(row.delta) }}</strong>
           {{ row.reason }}

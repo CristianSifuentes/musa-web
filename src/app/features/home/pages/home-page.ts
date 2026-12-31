@@ -14,6 +14,7 @@ import { OrderRow } from '../components/order-row';
 /** Una pieza de cada rincón de la colección de la tienda. */
 const SHOWCASE = ['PINT-101', 'FOTO-101', 'CER-101', 'HOG-101'];
 const COVER = 'ESC-101';
+const PER_QUEUE = 4;
 
 @Component({
   selector: 'app-home-page',
@@ -23,7 +24,7 @@ const COVER = 'ESC-101';
 })
 export class HomePage {
   private readonly products = inject(ProductsApi);
-  private readonly customers = inject(CustomerNames);
+  protected readonly customers = inject(CustomerNames);
   protected readonly sections = SECTIONS;
   protected readonly photo = photoOf;
   protected readonly money = formatMoney;
@@ -51,10 +52,32 @@ export class HomePage {
     return httpResource<ServerPage<OrderSummary>>(() => {
       const productId = this.collection();
       return productId.length
-        ? { url: ORDERS_URL, params: { status, page: 1, pageSize: 4, productId } }
+        ? { url: ORDERS_URL, params: { status, page: 1, pageSize: PER_QUEUE, productId } }
         : undefined;
     });
   }
+
+  /** La lista de Musa no trae las piezas de cada pedido: se pide el detalle de los que se ven. */
+  private readonly details = this.queues.flatMap(({ orders }) =>
+    Array.from({ length: PER_QUEUE }, (_, i) =>
+      httpResource<Order>(() => {
+        const id = orders.hasValue() ? orders.value().items[i]?.orderId : undefined;
+        return id === undefined ? undefined : `${ORDERS_URL}/${id}`;
+      }),
+    ),
+  );
+  /** Los nombres de las piezas de cada pedido. */
+  protected readonly pieces = computed(() => {
+    const names = new Map(this.catalog().map((p) => [p.productId, p.name]));
+    return new Map(
+      this.details
+        .flatMap((detail) => (detail.hasValue() ? [detail.value()] : []))
+        .map((order) => [
+          order.orderId,
+          order.lines.map((l) => names.get(l.productId) ?? `#${l.productId}`).join(', '),
+        ]),
+    );
+  });
 
   /** El más reciente de los que siguen su curso: un número mayor es posterior. */
   private readonly newest = computed(() => {

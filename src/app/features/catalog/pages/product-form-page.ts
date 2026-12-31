@@ -1,3 +1,4 @@
+import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, untracked, viewChildren } from '@angular/core';
 import {
   FormControl,
@@ -15,6 +16,7 @@ import { ProductPriceForm } from '../components/product-price-form';
 import { ProductStockForm } from '../components/product-stock-form';
 import { QuickForm } from '../components/quick-form';
 import { PRODUCT } from '../models/nouns';
+import { StockAdjustment, stockAdjustmentsUrl } from '../models/stock-adjustment';
 import { CategoriesApi } from '../services/categories-api';
 
 /** En un alta, precio y stock van con lo demás. Después, cada uno se cambia aparte, como en Musa. */
@@ -55,6 +57,18 @@ export class ProductFormPage extends MasterFormPage {
       ? this.api.all.value().find((p) => p.productId === this.editing())
       : undefined,
   );
+  private readonly existing = computed(() => this.row()?.productId);
+  /** Si no se puede leer, no se enseña: no impide ajustar. */
+  protected readonly history = httpResource<StockAdjustment[]>(() => {
+    const id = this.existing();
+    return id === undefined ? undefined : stockAdjustmentsUrl(id);
+  });
+  protected readonly changePrice = (price: number) => this.api.changePrice(this.existing()!, price);
+  protected readonly adjustStock = async (delta: number, reason: string) => {
+    const saved = await this.api.adjustStock(this.existing()!, delta, reason);
+    this.history.reload();
+    return saved;
+  };
   protected readonly error = computed(() => this.api.all.error() ?? this.categories.all.error());
   protected readonly ready = computed(
     () => this.api.all.hasValue() && this.categories.all.hasValue(),

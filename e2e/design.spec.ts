@@ -99,3 +99,29 @@ test('en el celular, el menú enseña dónde estás', async ({ page }) => {
     page.getByRole('navigation', { name: 'Principal' }).getByText('Países'),
   ).toBeInViewport({ ratio: 1 });
 });
+
+test('el inicio solo enseña pedidos de la colección, y si Musa no responde lo dice', async ({
+  page,
+  request,
+}) => {
+  const products: { productId: number; productCode: string }[] = await (
+    await request.get('/api/catalog/products?includeInactive=true')
+  ).json();
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes(`${ORDERS}?`)) asked.push(r.url());
+  });
+  await page.goto('/');
+  await expect(page.getByText('Cargando')).toHaveCount(0);
+  expect(asked.length).toBe(2);
+  for (const url of asked) {
+    const codes = new URL(url).searchParams
+      .getAll('productId')
+      .map((id) => products.find((p) => p.productId === Number(id))?.productCode);
+    expect(codes).toHaveLength(24);
+    expect(codes).toContain('PINT-101');
+  }
+  await page.route('**/api/catalog/products**', (route) => route.fulfill({ status: 503 }));
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toHaveCount(2, { timeout: 15_000 });
+});

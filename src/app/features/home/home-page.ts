@@ -15,12 +15,6 @@ import { OrderRow } from './order-row';
 const SHOWCASE = ['PINT-101', 'FOTO-101', 'CER-101', 'HOG-101'];
 const COVER = 'ESC-101';
 
-const latest = (status: OrderStatus) =>
-  httpResource<ServerPage<OrderSummary>>(() => ({
-    url: ORDERS_URL,
-    params: { status, page: 1, pageSize: 4 },
-  }));
-
 @Component({
   selector: 'app-home-page',
   imports: [RouterLink, OrderRow],
@@ -55,7 +49,10 @@ const latest = (status: OrderStatus) =>
       @for (queue of queues; track queue.status) {
         <section [attr.aria-labelledby]="'queue-' + queue.status">
           <div class="head">
-            <h2 class="text-headline" [id]="'queue-' + queue.status">{{ queue.title }}</h2>
+            <div>
+              <p class="label-caps mb-1 text-muted">Pedidos de tus piezas</p>
+              <h2 class="text-headline" [id]="'queue-' + queue.status">{{ queue.title }}</h2>
+            </div>
             <a class="link-cta" routerLink="/orders" [queryParams]="{ status: queue.status }"
               >Ver todos<span class="sr-only">: {{ queue.title.toLowerCase() }}</span></a
             >
@@ -67,12 +64,17 @@ const latest = (status: OrderStatus) =>
                 Reintentar
               </button>
             </div>
+          } @else if (catalogError(); as error) {
+            <div class="notice error mt-4" role="alert">
+              <p>{{ message(error) }}</p>
+              <button type="button" class="link-cta" (click)="reloadCatalog()">Reintentar</button>
+            </div>
           } @else if (queue.orders.hasValue()) {
             <ul>
               @for (order of queue.orders.value().items; track order.orderId) {
                 <li><app-order-row [order]="order" /></li>
               } @empty {
-                <li class="py-5 text-muted">Nada pendiente.</li>
+                <li class="py-5 text-muted">Nada pendiente de tus piezas.</li>
               }
             </ul>
           } @else {
@@ -207,10 +209,30 @@ export class HomePage {
     stock === 0 ? 'Agotada' : stock === 1 ? 'Queda 1' : `Quedan ${formatInteger(stock)}`;
   protected readonly message = (error: unknown) => toApiError(error).message;
 
+  private readonly catalog = computed(() =>
+    this.products.all.hasValue() ? this.products.all.value() : [],
+  );
+  /** Retiradas incluidas: su pedido hay que atenderlo igual. */
+  private readonly collection = computed(() =>
+    this.catalog()
+      .filter((p) => photoOf(p.productCode))
+      .map((p) => p.productId),
+  );
+
   protected readonly queues = [
-    { status: 'Created', title: 'Por cobrar', orders: latest('Created') },
-    { status: 'Paid', title: 'Por despachar', orders: latest('Paid') },
+    { status: 'Created', title: 'Por cobrar', orders: this.latest('Created') },
+    { status: 'Paid', title: 'Por despachar', orders: this.latest('Paid') },
   ] as const;
+
+  /** Los últimos que llevan alguna pieza de la colección. Los demás siguen en Pedidos. */
+  private latest(status: OrderStatus) {
+    return httpResource<ServerPage<OrderSummary>>(() => {
+      const productId = this.collection();
+      return productId.length
+        ? { url: ORDERS_URL, params: { status, page: 1, pageSize: 4, productId } }
+        : undefined;
+    });
+  }
 
   /** El más reciente de los que siguen su curso: un número mayor es posterior. */
   private readonly newest = computed(() => {
@@ -223,9 +245,6 @@ export class HomePage {
     const id = this.newest();
     return id === undefined ? undefined : `${ORDERS_URL}/${id}`;
   });
-  private readonly catalog = computed(() =>
-    this.products.all.hasValue() ? this.products.all.value() : [],
-  );
   /** Lo último que se compró, si su pieza tiene foto; si no, una portada de la colección, sin decir que se vendió. */
   protected readonly cover = computed(() => {
     const order = this.newestOrder.hasValue() ? this.newestOrder.value() : undefined;
@@ -236,6 +255,10 @@ export class HomePage {
     }
     return { src: photoOf(COVER), name: '', order: null };
   });
+  protected readonly catalogError = computed(() => this.products.all.error());
+  protected reloadCatalog(): void {
+    this.products.all.reload();
+  }
   protected readonly showcase = computed(() =>
     SHOWCASE.flatMap((code) =>
       this.catalog().filter((p) => p.productCode === code && p.isActive && photoOf(code)),

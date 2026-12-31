@@ -3,10 +3,10 @@ import { Component, computed, inject, viewChildren } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { FormActions } from '../../../../core/master/form-actions/form-actions';
 import { FormShell } from '../../../../core/master/form-shell/form-shell';
-import { MasterSignalForm } from '../../../../core/master/master-signal-form';
+import { MasterFormPage } from '../../../../core/master/master-form';
 import { ProductsApi } from '../../../../core/services/products-api';
 import { photoOf } from '../../../../core/utils/photos';
-import { SignalField, SignalInput } from '../../../../shared/components/signal-field/signal-field';
+import { Field, InputA11y } from '../../../../shared/components/field/field';
 import { editable } from '../../../../shared/utils/editable';
 import { activeOptions } from '../../../../shared/utils/options';
 import {
@@ -39,8 +39,8 @@ interface ProductModel {
   selector: 'app-product-form-page',
   imports: [
     FormField,
-    SignalField,
-    SignalInput,
+    Field,
+    InputA11y,
     FormShell,
     FormActions,
     ProductPriceForm,
@@ -49,7 +49,7 @@ interface ProductModel {
   templateUrl: './product-form-page.html',
   styleUrl: './product-form-page.css',
 })
-export class ProductFormPage extends MasterSignalForm<ProductModel> {
+export class ProductFormPage extends MasterFormPage<ProductModel> {
   private readonly api = inject(ProductsApi);
   private readonly categories = inject(CategoriesApi);
   private readonly priceForm = viewChildren(ProductPriceForm);

@@ -2,10 +2,10 @@ import { Component, computed, inject } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { FormActions } from '../../../../core/master/form-actions/form-actions';
 import { FormShell } from '../../../../core/master/form-shell/form-shell';
-import { MasterSignalForm } from '../../../../core/master/master-signal-form';
+import { MasterFormPage } from '../../../../core/master/master-form';
 import { BranchesApi } from '../../../../core/services/branches-api';
 import { CountriesApi } from '../../../../core/services/countries-api';
-import { SignalField, SignalInput } from '../../../../shared/components/signal-field/signal-field';
+import { Field, InputA11y } from '../../../../shared/components/field/field';
 import { editable } from '../../../../shared/utils/editable';
 import { activeOptions } from '../../../../shared/utils/options';
 import { maxChars, notBlank } from '../../../../shared/utils/rules';
@@ -21,10 +21,10 @@ interface BranchModel {
 
 @Component({
   selector: 'app-branch-form-page',
-  imports: [FormField, SignalField, SignalInput, FormShell, FormActions],
+  imports: [FormField, Field, InputA11y, FormShell, FormActions],
   templateUrl: './branch-form-page.html',
 })
-export class BranchFormPage extends MasterSignalForm<BranchModel> {
+export class BranchFormPage extends MasterFormPage<BranchModel> {
   private readonly api = inject(BranchesApi);
   private readonly countries = inject(CountriesApi);
   protected readonly noun = BRANCH;

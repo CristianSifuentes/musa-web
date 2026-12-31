@@ -13,7 +13,7 @@ import { ToastService } from '../../../../core/services/toasts';
 import { toApiError } from '../../../../core/utils/api-error';
 import { FormSender } from '../../../../core/utils/form-sender';
 import { thumbOf } from '../../../../core/utils/photos';
-import { SignalField, SignalInput } from '../../../../shared/components/signal-field/signal-field';
+import { Field, InputA11y } from '../../../../shared/components/field/field';
 import { StatusMark } from '../../../../shared/components/status-mark/status-mark';
 import { Thumb } from '../../../../shared/components/thumb/thumb';
 import { formatInteger, formatMoment, formatMoney } from '../../../../shared/utils/format';
@@ -30,7 +30,7 @@ import { OrdersApi } from '../../services/orders-api';
 
 @Component({
   selector: 'app-order-page',
-  imports: [FormField, RouterLink, SignalField, SignalInput, StatusMark, Thumb],
+  imports: [FormField, RouterLink, Field, InputA11y, StatusMark, Thumb],
   templateUrl: './order-page.html',
   styleUrl: './order-page.css',
 })

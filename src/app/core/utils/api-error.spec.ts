@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormControl, FormGroup } from '@angular/forms';
-import { applyFieldErrors, toApiError } from './api-error';
+import { toApiError } from './api-error';
 
 const http = (status: number, error: unknown) => new HttpErrorResponse({ status, error });
 
@@ -33,17 +32,5 @@ describe('toApiError', () => {
     expect(toApiError(http(500, '<html>traza</html>')).message).toBe(
       'Musa no pudo atender la petición (HTTP 500).',
     );
-  });
-});
-
-describe('applyFieldErrors', () => {
-  it('marca los controles que existen y devuelve los mensajes de los que no', () => {
-    const form = new FormGroup({ name: new FormControl('x') });
-    expect(applyFieldErrors(form, { name: 'Muy largo.', other: 'Sin control.' })).toEqual([
-      'Sin control.',
-    ]);
-    expect(form.controls.name.errors).toEqual({ server: 'Muy largo.' });
-    form.controls.name.setValue('y'); // al corregirlo, el error del servidor desaparece
-    expect(form.controls.name.errors).toBeNull();
   });
 });

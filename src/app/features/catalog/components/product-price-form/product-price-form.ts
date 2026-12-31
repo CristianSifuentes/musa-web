@@ -1,7 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { Product } from '../../../../core/models/product';
-import { SignalField, SignalInput } from '../../../../shared/components/signal-field/signal-field';
+import { Field, InputA11y } from '../../../../shared/components/field/field';
 import { formatMoney } from '../../../../shared/utils/format';
 import { money, notEmpty, notNegative } from '../../../../shared/utils/rules';
 import { QuickForm } from '../quick-form/quick-form';
@@ -12,7 +12,7 @@ interface PriceModel {
 
 @Component({
   selector: 'app-product-price-form',
-  imports: [FormField, SignalField, SignalInput],
+  imports: [FormField, Field, InputA11y],
   templateUrl: './product-price-form.html',
   styleUrl: '../quick-form/quick-form.css',
 })

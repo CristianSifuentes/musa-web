@@ -1,7 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { form, FormField, validate } from '@angular/forms/signals';
 import { Product } from '../../../../core/models/product';
-import { SignalField, SignalInput } from '../../../../shared/components/signal-field/signal-field';
+import { Field, InputA11y } from '../../../../shared/components/field/field';
 import { formatInteger, formatMoment } from '../../../../shared/utils/format';
 import { integer, maxChars, notBlank, notEmpty } from '../../../../shared/utils/rules';
 import { StockAdjustment } from '../../models/stock-adjustment';
@@ -14,7 +14,7 @@ interface StockModel {
 
 @Component({
   selector: 'app-product-stock-form',
-  imports: [FormField, SignalField, SignalInput],
+  imports: [FormField, Field, InputA11y],
   templateUrl: './product-stock-form.html',
   styleUrls: ['../quick-form/quick-form.css', './product-stock-form.css'],
 })

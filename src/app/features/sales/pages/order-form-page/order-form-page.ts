@@ -15,7 +15,7 @@ import { ApiError, toApiError } from '../../../../core/utils/api-error';
 import { isOriginal } from '../../../../core/utils/config';
 import { FormSender } from '../../../../core/utils/form-sender';
 import { thumbOf } from '../../../../core/utils/photos';
-import { SignalField, SignalInput } from '../../../../shared/components/signal-field/signal-field';
+import { Field, InputA11y } from '../../../../shared/components/field/field';
 import { Thumb } from '../../../../shared/components/thumb/thumb';
 import { formatInteger, formatMoney } from '../../../../shared/utils/format';
 import { normalize } from '../../../../shared/utils/list-query';
@@ -45,7 +45,7 @@ interface OrderModel {
 /** Un pedido en una sola página, en el orden en que se piensa: dónde, quién, qué, a dónde y revisar. */
 @Component({
   selector: 'app-order-form-page',
-  imports: [FormField, RouterLink, SignalField, SignalInput, Thumb],
+  imports: [FormField, RouterLink, Field, InputA11y, Thumb],
   host: { '(window:beforeunload)': 'warnOnClose($event)' },
   templateUrl: './order-form-page.html',
   styleUrl: './order-form-page.css',

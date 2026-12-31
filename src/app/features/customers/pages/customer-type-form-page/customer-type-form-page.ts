@@ -2,8 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { FormActions } from '../../../../core/master/form-actions/form-actions';
 import { FormShell } from '../../../../core/master/form-shell/form-shell';
-import { MasterSignalForm } from '../../../../core/master/master-signal-form';
-import { SignalField, SignalInput } from '../../../../shared/components/signal-field/signal-field';
+import { MasterFormPage } from '../../../../core/master/master-form';
+import { Field, InputA11y } from '../../../../shared/components/field/field';
 import { editable } from '../../../../shared/utils/editable';
 import { maxChars, notBlank } from '../../../../shared/utils/rules';
 import { CUSTOMER_TYPE } from '../../models/nouns';
@@ -16,10 +16,10 @@ interface CustomerTypeModel {
 
 @Component({
   selector: 'app-customer-type-form-page',
-  imports: [FormField, SignalField, SignalInput, FormShell, FormActions],
+  imports: [FormField, Field, InputA11y, FormShell, FormActions],
   templateUrl: './customer-type-form-page.html',
 })
-export class CustomerTypeFormPage extends MasterSignalForm<CustomerTypeModel> {
+export class CustomerTypeFormPage extends MasterFormPage<CustomerTypeModel> {
   private readonly api = inject(CustomerTypesApi);
   protected readonly noun = CUSTOMER_TYPE;
   protected readonly path = '/customer-types';

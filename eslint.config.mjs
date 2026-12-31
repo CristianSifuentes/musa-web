@@ -20,8 +20,11 @@ export default defineConfig(
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
-      // `Validators.required` se pasa sin llamarlo: es como se usa en Angular, y al ser estático no pierde su `this`.
-      '@typescript-eslint/unbound-method': ['error', { ignoreStatic: true }],
+      // Todos los formularios son Signal Forms (D53): los clásicos no vuelven.
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ name: '@angular/forms', message: 'Usa @angular/forms/signals (D53).' }] },
+      ],
     },
   },
   {

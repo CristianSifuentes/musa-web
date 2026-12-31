@@ -1,5 +1,4 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormControl, FormGroup } from '@angular/forms';
 import { TimeoutError } from 'rxjs';
 
 export interface ApiError {
@@ -34,22 +33,6 @@ export function toApiError(error: unknown): ApiError {
           ? NO_ANSWER
           : `Musa no pudo atender la petición (HTTP ${error.status}).`;
   return { status: error.status, message, fields };
-}
-
-/** Pone cada error del servidor en su control. Devuelve los que no tienen control, para mostrarlos aparte. */
-export function applyFieldErrors(form: FormGroup, fields: Record<string, string>): string[] {
-  const orphans: string[] = [];
-  for (const [path, message] of Object.entries(fields)) {
-    const control = form.get(path);
-    // Un grupo o una lista no tienen dónde enseñarlo, y marcarlos dejaría el formulario inválido para siempre.
-    if (!(control instanceof FormControl)) {
-      orphans.push(message);
-      continue;
-    }
-    control.setErrors({ ...control.errors, server: message });
-    control.markAsTouched();
-  }
-  return orphans;
 }
 
 const camelPath = (key: string) =>

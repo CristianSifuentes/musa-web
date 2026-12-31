@@ -1,7 +1,0 @@
-<label class="label-caps" [attr.for]="for()">{{ label() }}</label>
-<ng-content />
-@if (error(); as message) {
-  <p class="text-error" [id]="for() + '-help'">{{ message }}</p>
-} @else if (hint()) {
-  <p class="text-muted" [id]="for() + '-help'">{{ hint() }}</p>
-}

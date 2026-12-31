@@ -2,8 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { FormActions } from '../../../../core/master/form-actions/form-actions';
 import { FormShell } from '../../../../core/master/form-shell/form-shell';
-import { MasterSignalForm } from '../../../../core/master/master-signal-form';
-import { SignalField, SignalInput } from '../../../../shared/components/signal-field/signal-field';
+import { MasterFormPage } from '../../../../core/master/master-form';
+import { Field, InputA11y } from '../../../../shared/components/field/field';
 import { editable } from '../../../../shared/utils/editable';
 import { maxChars, notBlank } from '../../../../shared/utils/rules';
 import { CATEGORY } from '../../models/nouns';
@@ -16,10 +16,10 @@ interface CategoryModel {
 
 @Component({
   selector: 'app-category-form-page',
-  imports: [FormField, SignalField, SignalInput, FormShell, FormActions],
+  imports: [FormField, Field, InputA11y, FormShell, FormActions],
   templateUrl: './category-form-page.html',
 })
-export class CategoryFormPage extends MasterSignalForm<CategoryModel> {
+export class CategoryFormPage extends MasterFormPage<CategoryModel> {
   private readonly api = inject(CategoriesApi);
   protected readonly noun = CATEGORY;
   protected readonly path = '/categories';

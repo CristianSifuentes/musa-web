@@ -35,6 +35,7 @@ Arquitectura por funcionalidades (D47 a D49 de Musa).
 - **Lo que usa una sola funcionalidad vive en ella.** En cuanto lo necesita otra, sube a `core`.
 - **Cada componente tiene su carpeta**, con su nombre y solo con lo suyo: `.ts`, `.html` y, si tiene, estilos (D50). Servicios, tipos y rutas van sueltos.
 - **Una página se conecta a los servicios; un componente solo recibe y emite.**
+- **`Refusals`, en `shared`, es la única con estado:** guarda qué campo rechazó Musa, para que el campo lo enseñe. No habla con Musa.
 - `app.routes.ts` tiene una línea por dirección, y cada funcionalidad se carga al entrar en ella.
 
 `npm run boundaries` lo comprueba, y también que no haya direcciones absolutas, rutas obsoletas, claves ni `any`, en los `.ts` y en los `.html`, y que ningún componente lleve su HTML o sus estilos dentro del `.ts`.
@@ -47,6 +48,8 @@ Arquitectura por funcionalidades (D47 a D49 de Musa).
 | Datos de Musa | `httpResource` | Los maestros se cargan enteros; clientes y pedidos, por páginas |
 | Errores | `core/utils/api-error.ts` | Cada mensaje va a su campo; el resto, a un aviso |
 | Reintentos | `core/interceptors/retry-reads.ts` | Solo lecturas |
+| Formularios (D53) | `shared/utils/rules.ts`, `shared/utils/editable.ts`, `core/utils/form-sender.ts` | Signal Forms. Las reglas llevan su mensaje, los datos se llenan al llegar su fila y enviar es igual en todos |
+| Lo que Musa rechaza (D54) | `shared/utils/refusals.ts` | En su campo, mientras siga igual. **No se le devuelve a Angular:** bloquearía el siguiente envío (angular#67882) |
 | No duplicar pedidos | `features/sales/models/order-rules.ts` | La misma compra conserva su `Idempotency-Key` |
 | Acciones de un pedido | `features/sales/models/order-rules.ts` | Copia de la tabla de estados de Musa |
 | Datos de SQLDeep (D29) | `core/utils/config.ts` | El último id original de cada tabla |
@@ -56,11 +59,21 @@ Arquitectura por funcionalidades (D47 a D49 de Musa).
 | Estados (D43) | `features/sales/models/order-rules.ts`, `shared/components/status-mark/status-mark.ts` | Símbolo y palabra, nunca solo color |
 | Fotos (D44) | `public/pieces`, `core/utils/photos.ts` | Copiadas de la tienda, por código de producto |
 
+## Al escribir un formulario
+
+Tropiezos de Signal Forms que ya costaron tiempo:
+
+- **Una regla crea su error cada vez.** Angular anota en él su campo: un objeto compartido hace que todos apunten al último.
+- **Lo que se elige en una lista es texto**, aunque sea un id. Se convierte al enviar.
+- **`maxLength` impide escribir**, en vez de explicar. Para explicar, `maxChars`.
+- **Añadir a una lista por código no cuenta como cambio**: hay que llamar a `markAsDirty()`.
+- **`errorSummary()` no va en el orden de la pantalla** cuando unos campos aparecen y desaparecen. `FormSender` los ordena.
+
 ## Decisiones
 
 | Decisión | Descartado | Se revisa cuando |
 |---|---|---|
-| Solo lo que trae Angular: signals, `httpResource` y formularios reactivos | NgRx y una librería de componentes: más peso y nada que lo pida | Varias pantallas compartan estado que no venga de Musa |
+| Solo lo que trae Angular: signals, `httpResource` y Signal Forms | NgRx y una librería de componentes: más peso y nada que lo pida | Varias pantallas compartan estado que no venga de Musa |
 | Un componente de lista y uno de formulario para todos los maestros | Copiar cada pantalla | Un maestro necesite algo que obligue a llenarlos de excepciones |
 | El pedido se crea en una sola página | Un asistente por pasos | Los operadores se pierdan en ella |
 | Cada componente en sus archivos: `.ts`, `.html` y, si tiene estilos, `.css` (D46) | Todo en el `.ts` | Angular recomiende otra cosa |

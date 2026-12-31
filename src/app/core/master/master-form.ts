@@ -1,58 +1,47 @@
 import { computed, Directive, inject, input, signal } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FieldTree } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { HasUnsavedChanges } from '../guards/unsaved-changes';
 import { ToastService } from '../services/toasts';
-import { applyFieldErrors, toApiError } from '../utils/api-error';
+import { FormSender } from '../utils/form-sender';
 
 /** Guardar, avisar y no perder cambios: lo que hacen igual todos los formularios de maestros. */
 @Directive({ host: { '(window:beforeunload)': 'warnOnClose($event)' } })
-export abstract class MasterFormPage implements HasUnsavedChanges {
+export abstract class MasterFormPage<M extends object> implements HasUnsavedChanges {
   private readonly router = inject(Router);
+  private readonly sender = inject(FormSender);
   protected readonly toasts = inject(ToastService);
 
   /** De la ruta; sin id, es un alta. */
   readonly id = input<string>();
   protected readonly editing = computed(() => (this.id() === undefined ? null : Number(this.id())));
-  protected readonly saving = signal(false);
   protected readonly problem = signal('');
+  protected readonly saving = computed(() => this.form().submitting());
 
-  protected abstract readonly form: FormGroup;
+  protected abstract readonly form: FieldTree<M>;
   protected abstract readonly path: string;
   /** Envía el formulario a Musa y devuelve el nombre de lo guardado. */
   protected abstract send(id: number | null): Promise<string>;
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty;
+    return this.form().dirty();
   }
 
   protected warnOnClose(event: BeforeUnloadEvent): void {
-    if (this.form.dirty) event.preventDefault();
+    if (this.form().dirty()) event.preventDefault();
   }
 
-  protected async save(): Promise<void> {
+  protected async save(event: Event): Promise<void> {
+    event.preventDefault(); // el envío es de la aplicación, no del navegador
     if (this.saving()) return;
-    this.form.markAllAsTouched();
-    if (this.form.invalid) return this.focusFirstError();
-
-    this.saving.set(true);
     this.problem.set('');
-    try {
-      const name = await this.send(this.editing());
-      this.form.markAsPristine();
-      this.toasts.success(`${name}: guardado.`);
-      await this.router.navigate([this.path]);
-    } catch (error) {
-      const { message, fields } = toApiError(error);
-      this.problem.set([message, ...applyFieldErrors(this.form, fields)].join(' '));
-      this.focusFirstError();
-    } finally {
-      this.saving.set(false);
+    const sent = await this.sender.send(this.form, () => this.send(this.editing()));
+    if (!sent.ok) {
+      if (sent.error) this.problem.set([sent.error.message, ...sent.orphans].join(' '));
+      return;
     }
-  }
-
-  private focusFirstError(): void {
-    // Después de pintar: hasta entonces el campo no está marcado como inválido.
-    setTimeout(() => document.querySelector<HTMLElement>('form [aria-invalid="true"]')?.focus());
+    this.form().reset(); // ya no hay cambios que perder
+    this.toasts.success(`${sent.value}: guardado.`);
+    await this.router.navigate([this.path]);
   }
 }

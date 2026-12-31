@@ -37,28 +37,22 @@ function errorOf(control: Signal<AbstractControl>): Signal<string | null> {
 @Component({
   selector: 'app-field',
   template: `
-    <label [attr.for]="for()">{{ label() }}</label>
+    <label class="label-caps" [attr.for]="for()">{{ label() }}</label>
     <ng-content />
     @if (error(); as message) {
-      <p class="error" [id]="for() + '-help'">{{ message }}</p>
+      <p class="text-error" [id]="for() + '-help'">{{ message }}</p>
     } @else if (hint()) {
-      <p class="muted" [id]="for() + '-help'">{{ hint() }}</p>
+      <p class="text-muted" [id]="for() + '-help'">{{ hint() }}</p>
     }
   `,
   styles: `
     :host {
       display: grid;
       align-content: start; /* en una fila, un campo con ayuda no estira al de al lado */
-      gap: 0.3rem;
-    }
-    label {
-      font-weight: 600;
     }
     p {
-      font-size: 0.875rem;
-    }
-    .error {
-      color: var(--danger);
+      margin-top: 0.4rem;
+      font-size: 0.75rem;
     }
   `,
 })
@@ -74,7 +68,7 @@ export class Field {
 @Directive({
   selector: '[appInput]',
   host: {
-    class: 'input',
+    class: 'input-line control',
     // Con `[id]`, Angular entrega el valor a esta directiva y no al elemento: sin esto, su etiqueta queda suelta.
     '[id]': 'id()',
     '[attr.aria-invalid]': 'error() ? true : null',

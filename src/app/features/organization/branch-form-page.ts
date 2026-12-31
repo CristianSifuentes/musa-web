@@ -22,7 +22,7 @@ import { BRANCH } from './nouns';
       [error]="error()"
       (retry)="reload()"
     >
-      <form class="panel form" [formGroup]="form" (ngSubmit)="save()">
+      <form class="form" [formGroup]="form" (ngSubmit)="save()">
         <app-field for="name" label="Nombre" [control]="form.controls.name">
           <input appInput id="name" formControlName="name" autocomplete="off" />
         </app-field>

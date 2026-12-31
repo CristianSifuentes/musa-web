@@ -6,6 +6,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { CategoriesApi, ProductsApi } from '../../api/catalog';
+import { photoOf } from '../../core/photos';
 import { Field, InputA11y } from '../../shared/form/field';
 import { chosen, integer, money, notBlank } from '../../shared/form/validators';
 import { FormActions, FormShell, MasterFormPage } from '../../shared/master/master-form';
@@ -38,7 +39,7 @@ import { ProductPriceForm, ProductStockForm, QuickForm } from './product-quick-f
       (retry)="reload()"
     >
       <div class="layout">
-        <form class="panel form" [formGroup]="form" (ngSubmit)="save()">
+        <form class="form" [formGroup]="form" (ngSubmit)="save()">
           <div class="pair">
             <app-field
               for="code"
@@ -90,6 +91,9 @@ import { ProductPriceForm, ProductStockForm, QuickForm } from './product-quick-f
 
         @if (editing() !== null && row(); as product) {
           <div class="side">
+            @if (photo(product.productCode); as src) {
+              <img [src]="src" [alt]="'Foto de ' + product.name" />
+            }
             <app-product-price-form [product]="product" />
             <app-product-stock-form [product]="product" />
           </div>
@@ -100,21 +104,25 @@ import { ProductPriceForm, ProductStockForm, QuickForm } from './product-quick-f
   styles: `
     .layout {
       display: grid;
-      grid-template-columns: minmax(0, 34rem) minmax(0, 22rem);
+      grid-template-columns: minmax(0, 1fr) 22rem;
       align-items: start;
-      gap: 1.25rem;
+      gap: 3rem clamp(2rem, 6vw, 6rem);
     }
     .side {
       display: grid;
       gap: 1.25rem;
     }
-    textarea {
-      padding-block: 0.5rem;
-      resize: vertical;
+    img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
     }
-    @media (max-width: 56rem) {
+    @media (width < 64rem) {
       .layout {
-        grid-template-columns: minmax(0, 34rem);
+        grid-template-columns: minmax(0, 1fr);
+      }
+      img {
+        max-width: 22rem;
       }
     }
   `,
@@ -126,6 +134,7 @@ export class ProductFormPage extends MasterFormPage {
   private readonly stockForm = viewChildren(ProductStockForm);
   protected readonly noun = PRODUCT;
   protected readonly path = '/products';
+  protected readonly photo = photoOf;
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     productCode: ['', [notBlank, Validators.maxLength(20)]],

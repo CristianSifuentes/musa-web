@@ -25,7 +25,7 @@ import { CUSTOMER } from './nouns';
       [error]="error()"
       (retry)="reload()"
     >
-      <form class="panel form" [formGroup]="form" (ngSubmit)="save()">
+      <form class="form" [formGroup]="form" (ngSubmit)="save()">
         <div class="pair">
           <app-field for="first-name" label="Nombre" [control]="form.controls.firstName">
             <input appInput id="first-name" formControlName="firstName" autocomplete="off" />

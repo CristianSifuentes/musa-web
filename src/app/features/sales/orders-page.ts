@@ -12,30 +12,30 @@ import { Column } from '../../shared/list/list-query';
 import { Paginator } from '../../shared/list/paginator';
 import { positiveInt, ServerPage, visiblePage } from '../../shared/list/server-list';
 import { nameLookup } from '../../shared/master/options';
-import { STATUS_LABEL } from './order-rules';
+import { STATUS_LABEL, STATUS_MARK } from './order-rules';
 
 @Component({
   selector: 'app-orders-page',
   imports: [DataTable, Paginator, RouterLink],
   template: `
     <div class="page-head">
-      <h1 tabindex="-1">Pedidos</h1>
-      <a class="btn primary" routerLink="/orders/new">Nuevo pedido</a>
+      <h1 class="text-headline" tabindex="-1">Pedidos</h1>
+      <a class="btn btn-primary" routerLink="/orders/new">Nuevo pedido</a>
     </div>
 
     <form class="filters" role="search" (submit)="$event.preventDefault()">
-      <label class="filter">
+      <label class="filter label-caps">
         Estado
-        <select class="input" (change)="filter('status', $event)">
+        <select class="input-line control" (change)="filter('status', $event)">
           <option value="">Todos</option>
           @for (option of statuses; track option[0]) {
             <option [value]="option[0]" [selected]="option[0] === status()">{{ option[1] }}</option>
           }
         </select>
       </label>
-      <label class="filter">
+      <label class="filter label-caps">
         Sucursal
-        <select class="input" (change)="filter('branch', $event)">
+        <select class="input-line control" (change)="filter('branch', $event)">
           <option value="">Todas</option>
           @for (branch of branches(); track branch.branchId) {
             <option [value]="branch.branchId" [selected]="branch.branchId === number(branch_())">
@@ -44,31 +44,41 @@ import { STATUS_LABEL } from './order-rules';
           }
         </select>
       </label>
-      <label class="filter">
+      <label class="filter label-caps">
         Desde
-        <input class="input" type="date" [value]="from() ?? ''" (change)="filter('from', $event)" />
+        <input
+          class="input-line control"
+          type="date"
+          [value]="from() ?? ''"
+          (change)="filter('from', $event)"
+        />
       </label>
-      <label class="filter">
+      <label class="filter label-caps">
         Hasta
-        <input class="input" type="date" [value]="to() ?? ''" (change)="filter('to', $event)" />
+        <input
+          class="input-line control"
+          type="date"
+          [value]="to() ?? ''"
+          (change)="filter('to', $event)"
+        />
       </label>
     </form>
-    <p class="muted note">
-      Los días se cuentan en UTC, como en Musa. Un pedido recién creado tarda unos segundos en
-      aparecer.
-    </p>
 
     @if (orders.error(); as error) {
       <div class="notice error" role="alert">
         <p>{{ message(error) }}</p>
-        <button type="button" class="btn small" (click)="orders.reload()">Reintentar</button>
+        <button type="button" class="link-cta" (click)="orders.reload()">Reintentar</button>
       </div>
     } @else if (list(); as list) {
-      <p class="count muted">
+      <p class="count text-muted">
         <span role="status"
           >{{ integer(list.total) }} {{ list.total === 1 ? 'pedido' : 'pedidos' }}</span
         >
-        <button type="button" class="btn small" (click)="orders.reload()">Actualizar</button>
+        <button type="button" class="link-cta" (click)="orders.reload()">Actualizar</button>
+        <span class="note"
+          >Los días se cuentan en UTC. Un pedido recién creado tarda unos segundos en
+          aparecer.</span
+        >
       </p>
       @if (list.total === 0) {
         <p class="panel">Ningún pedido coincide con estos filtros.</p>
@@ -82,7 +92,7 @@ import { STATUS_LABEL } from './order-rules';
         >
           <ng-template #actions let-row>
             <a
-              class="btn small"
+              class="link-cta"
               [routerLink]="['/orders', id(row)]"
               [attr.aria-label]="'Ver el pedido ' + id(row)"
               >Ver</a
@@ -96,29 +106,25 @@ import { STATUS_LABEL } from './order-rules';
         />
       }
     } @else {
-      <p class="muted" role="status">Cargando pedidos…</p>
+      <p class="text-muted" role="status">Cargando pedidos…</p>
     }
   `,
   styles: `
-    .filters {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-      gap: 0.75rem;
-      max-width: 52rem;
-    }
-    .note {
-      margin-top: 0.5rem;
-      font-size: 0.875rem;
-    }
     .count {
       display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin: 0.9rem 0 0.4rem;
-      font-size: 0.875rem;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 1.5rem;
+      padding: 1rem 0 0.25rem;
     }
-    .notice .btn {
-      margin-top: 0.75rem;
+    .note {
+      margin-left: auto;
+      font-size: 0.75rem;
+    }
+    @media (width < 48rem) {
+      .note {
+        flex-basis: 100%;
+      }
     }
   `,
 })
@@ -167,7 +173,7 @@ export class OrdersPage {
       (b) => b.name,
     );
     return [
-      { key: 'id', label: 'Pedido', numeric: true, value: (r) => r.orderId },
+      { key: 'id', label: 'Pedido', value: (r) => r.orderId },
       {
         key: 'date',
         label: 'Fecha',
@@ -180,7 +186,12 @@ export class OrdersPage {
         label: 'Dónde',
         value: (r) => (r.branchId === null ? 'En línea' : branch(r.branchId)),
       },
-      { key: 'status', label: 'Estado', value: (r) => STATUS_LABEL[r.status] ?? r.status },
+      {
+        key: 'status',
+        label: 'Estado',
+        value: (r) => STATUS_LABEL[r.status] ?? r.status,
+        mark: (r) => STATUS_MARK[r.status] ?? 'empty',
+      },
       {
         key: 'total',
         label: 'Total',

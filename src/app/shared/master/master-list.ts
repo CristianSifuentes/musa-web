@@ -25,26 +25,30 @@ export interface RowInfo {
   imports: [DataTable, Paginator, RouterLink],
   template: `
     <div class="page-head">
-      <h1 tabindex="-1">{{ title() }}</h1>
-      <a class="btn primary" [routerLink]="[path(), 'new']"
+      <h1 class="text-headline" tabindex="-1">{{ title() }}</h1>
+      <a class="btn btn-primary" [routerLink]="[path(), 'new']"
         >{{ agree('Nuevo') }} {{ noun().one }}</a
       >
     </div>
 
     <form class="filters" role="search" (submit)="$event.preventDefault()">
-      <label class="filter">
+      <label class="filter label-caps">
         Buscar
         <input
-          class="input"
+          class="input-line control"
           type="search"
           maxlength="120"
           [value]="q() ?? ''"
           (input)="search($event)"
         />
       </label>
-      <label class="filter">
+      <label class="filter label-caps">
         Estado
-        <select class="input" [value]="status() ?? 'active'" (change)="filterStatus($event)">
+        <select
+          class="input-line control"
+          [value]="status() ?? 'active'"
+          (change)="filterStatus($event)"
+        >
           <option value="active">{{ agree('Activos') }}</option>
           <option value="retired">{{ agree('Retirados') }}</option>
           <option value="all">{{ agree('Todos') }}</option>
@@ -56,10 +60,10 @@ export interface RowInfo {
     @if (error()) {
       <div class="notice error" role="alert">
         <p>{{ message() }}</p>
-        <button type="button" class="btn small" (click)="retry.emit()">Reintentar</button>
+        <button type="button" class="link-cta" (click)="retry.emit()">Reintentar</button>
       </div>
     } @else if (list(); as list) {
-      <p class="count muted" role="status">
+      <p class="count text-muted" role="status">
         {{ list.total }} {{ list.total === 1 ? noun().one : noun().many }}
       </p>
       @if (list.total === 0) {
@@ -68,9 +72,7 @@ export interface RowInfo {
             {{ agree('Ninguno') === 'Ninguna' ? 'Ninguna' : 'Ningún' }} {{ noun().one }} coincide
             con estos filtros.
           </p>
-          <button type="button" class="btn small" (click)="clear()">
-            Ver {{ agree('todos') }}
-          </button>
+          <button type="button" class="link-cta" (click)="clear()">Ver {{ agree('todos') }}</button>
         </div>
       } @else {
         <app-data-table
@@ -86,21 +88,21 @@ export interface RowInfo {
             @let item = infoOf(row);
             @if (original(item.id)) {
               <span
-                class="muted"
+                class="text-muted"
                 title="Dato original de SQLDeep: se compara con su fuente y no se edita aquí"
                 >Solo lectura</span
               >
             } @else {
               <a
-                class="btn small"
+                class="link-cta"
                 [routerLink]="[path(), item.id, 'edit']"
                 [attr.aria-label]="'Editar ' + item.name"
                 >Editar</a
               >
               <button
                 type="button"
-                class="btn small"
-                [class.danger]="item.active"
+                class="link-cta"
+                [class.quiet]="item.active"
                 [disabled]="busy() === item.id"
                 [attr.aria-label]="(item.active ? 'Retirar ' : 'Reactivar ') + item.name"
                 (click)="toggle(item)"
@@ -117,25 +119,17 @@ export interface RowInfo {
         />
       }
     } @else {
-      <p class="muted" role="status">Cargando {{ noun().many }}…</p>
+      <p class="text-muted" role="status">Cargando {{ noun().many }}…</p>
     }
   `,
   styles: `
-    .filters {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-      gap: 0.75rem;
-      max-width: 52rem;
-    }
     .count {
-      margin: 0.9rem 0 0.4rem;
-      font-size: 0.875rem;
+      padding: 1rem 0 0.25rem;
     }
-    .btn + .btn {
-      margin-left: 0.4rem;
+    .link-cta + .link-cta {
+      margin-left: 1.25rem;
     }
-    .panel .btn,
-    .notice .btn {
+    .panel .link-cta {
       margin-top: 0.75rem;
     }
   `,

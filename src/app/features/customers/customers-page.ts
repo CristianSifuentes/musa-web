@@ -32,9 +32,9 @@ import { CUSTOMER } from './nouns';
       [status]="status()"
       (retry)="customers.reload()"
     >
-      <label filter class="filter">
+      <label filter class="filter label-caps">
         Tipo
-        <select class="input" (change)="filter('type', $event)">
+        <select class="input-line control" (change)="filter('type', $event)">
           <option value="">Todos</option>
           @for (type of types(); track type.customerTypeId) {
             <option
@@ -46,9 +46,9 @@ import { CUSTOMER } from './nouns';
           }
         </select>
       </label>
-      <label filter class="filter">
+      <label filter class="filter label-caps">
         País
-        <select class="input" (change)="filter('country', $event)">
+        <select class="input-line control" (change)="filter('country', $event)">
           <option value="">Todos</option>
           @for (country of countries(); track country.countryId) {
             <option

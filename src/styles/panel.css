@@ -1,0 +1,139 @@
+/* Lo que un panel necesita y una tienda no: tablas, campos y botones más compactos (D42). Solo usa los colores de shop.css. */
+:root {
+  --field-line: #8a8a8a; /* más oscura que la de la tienda: aquí se escribe mucho y el campo tiene que encontrarse */
+  scroll-padding-top: 11rem; /* la cabecera fija no tapa lo que recibe el foco */
+}
+:root[data-theme='dark'] {
+  --field-line: #777777;
+}
+body {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+h1:focus {
+  outline: none;
+}
+p a:not([class]),
+.link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.btn {
+  padding: 0.85rem 1.75rem;
+}
+.btn-danger {
+  border-color: var(--color-error);
+  background: var(--color-canvas);
+  color: var(--color-error);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--color-error);
+  color: var(--color-canvas);
+}
+.link-cta {
+  cursor: pointer;
+}
+.link-cta:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* Retirar se puede deshacer: solo avisa al señalarlo. */
+.link-cta.quiet {
+  color: var(--color-muted);
+}
+.link-cta.quiet:hover {
+  color: var(--color-error);
+}
+
+.control {
+  min-height: 2.35rem;
+  padding: 0.35rem 0;
+  border-bottom-color: var(--field-line);
+  border-radius: 0;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.control:hover,
+.control:focus {
+  border-bottom-color: var(--color-ink);
+}
+.control:focus {
+  box-shadow: 0 1px var(--color-ink);
+}
+.control[aria-invalid='true'] {
+  border-bottom-color: var(--color-error);
+}
+select.control {
+  appearance: none;
+  padding-right: 1.25rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='1.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right center / 0.9rem;
+  text-overflow: ellipsis;
+}
+select.control option {
+  background: var(--color-canvas);
+}
+textarea.control {
+  resize: vertical;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--color-ink);
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.75rem 0 1.25rem;
+}
+.panel {
+  padding: 1.75rem;
+  background: var(--color-surface);
+}
+.panel .btn-secondary:not(:hover) {
+  background: transparent;
+}
+.notice {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-line);
+}
+.notice.error {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+.notice .link-cta {
+  margin-top: 0.75rem;
+}
+
+/* Formularios y filtros: su contenido lo proyectan las páginas, así que el estilo no puede ser del componente. */
+.form {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 44rem;
+}
+.form .pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 1.5rem 2.5rem;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 13rem));
+  gap: 1rem 2rem;
+}
+.filter {
+  display: block;
+  align-content: start;
+  min-width: 0;
+}
+@media (width < 40rem) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.25rem;
+  }
+}

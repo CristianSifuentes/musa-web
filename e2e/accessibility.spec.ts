@@ -28,6 +28,8 @@ const PAGES = [
 
 /** Reglas automáticas de WCAG 2.2 A y AA. No sustituyen probar con un lector de pantalla. */
 async function violations(page: Page): Promise<string[]> {
+  // El contraste se mide con las animaciones terminadas, que es lo que se lee.
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

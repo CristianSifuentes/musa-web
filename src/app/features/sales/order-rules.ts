@@ -1,4 +1,5 @@
 import { NewOrder, OrderStatus } from '../../api/sales';
+import type { Mark } from '../../shared/list/status-mark';
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
   Created: 'Creado',
@@ -8,6 +9,31 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   Cancelled: 'Cancelado',
   Failed: 'Fallido',
 };
+
+export const STATUS_MARK: Record<OrderStatus, Mark> = {
+  Created: 'empty',
+  Paid: 'half',
+  Dispatched: 'most',
+  Completed: 'full',
+  Cancelled: 'cross',
+  Failed: 'alert',
+};
+
+/** El camino de un pedido que sale bien, en el orden que ve el comprador en la tienda. */
+const PATH: readonly OrderStatus[] = ['Created', 'Paid', 'Dispatched', 'Completed'];
+export interface Step {
+  label: string;
+  state: 'done' | 'now' | 'pending';
+}
+/** Vacío si se canceló o falló: ya no avanza. */
+export function stepsOf(status: OrderStatus): Step[] {
+  const at = PATH.indexOf(status);
+  if (at < 0) return [];
+  return PATH.map((step, i) => ({
+    label: STATUS_LABEL[step],
+    state: i < at ? 'done' : i === at ? 'now' : 'pending',
+  }));
+}
 
 export type OrderAction = 'pay' | 'dispatch' | 'complete' | 'cancel';
 

@@ -38,11 +38,9 @@ export class ToastService {
   template: `
     <div role="status" aria-live="polite">
       @for (toast of service.toasts(); track toast.id) {
-        <div class="toast" [class.error]="toast.error">
+        <div class="toast motion-safe:animate-fade-in" [class.error]="toast.error">
           <span>{{ toast.text }}</span>
-          <button type="button" class="btn small" (click)="service.dismiss(toast.id)">
-            Cerrar
-          </button>
+          <button type="button" class="link-cta" (click)="service.dismiss(toast.id)">Cerrar</button>
         </div>
       }
     </div>
@@ -60,18 +58,19 @@ export class ToastService {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      max-width: 28rem;
+      gap: 1.5rem;
+      max-width: 30rem;
       margin: 0.5rem 0 0 auto;
-      padding: 0.6rem 0.6rem 0.6rem 1rem;
-      border: 1px solid var(--accent);
-      border-radius: var(--radius);
-      background: var(--surface);
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--color-ink);
+      background: var(--color-ink);
+      color: var(--color-canvas);
       pointer-events: auto;
     }
     .toast.error {
-      border-color: var(--danger);
-      color: var(--danger);
+      border-color: var(--color-error);
+      background: var(--color-canvas);
+      color: var(--color-error);
     }
   `,
 })

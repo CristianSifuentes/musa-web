@@ -1,5 +1,5 @@
 import { NewOrder } from '../../api/sales';
-import { actionsFor, PurchaseAttempt } from './order-rules';
+import { actionsFor, PurchaseAttempt, stepsOf } from './order-rules';
 
 describe('acciones por estado', () => {
   it('siguen la tabla de Musa', () => {
@@ -9,6 +9,14 @@ describe('acciones por estado', () => {
   });
   it.each(['Completed', 'Cancelled', 'Failed'] as const)('%s es final', (status) =>
     expect(actionsFor(status)).toEqual([]),
+  );
+});
+
+describe('avance del pedido', () => {
+  it('señala dónde va y lo que falta', () =>
+    expect(stepsOf('Paid').map((s) => s.state)).toEqual(['done', 'now', 'pending', 'pending']));
+  it.each(['Cancelled', 'Failed'] as const)('%s no avanza', (status) =>
+    expect(stepsOf(status)).toEqual([]),
   );
 });
 

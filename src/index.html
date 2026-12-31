@@ -5,15 +5,25 @@
     <title>Musa</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <script>
-      // Antes de pintar: sin esto, quien eligió el tema oscuro vería un destello claro.
-      try {
-        const t = localStorage.getItem('musa.theme');
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-      } catch {}
+      // Antes de pintar: sin esto, quien usa el tema oscuro vería un destello claro.
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem('musa.theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark')
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <app-root></app-root>

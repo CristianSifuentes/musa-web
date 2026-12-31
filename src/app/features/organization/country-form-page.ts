@@ -21,7 +21,7 @@ import { COUNTRY } from './nouns';
       [error]="error()"
       (retry)="reload()"
     >
-      <form class="panel form" [formGroup]="form" (ngSubmit)="save()">
+      <form class="form" [formGroup]="form" (ngSubmit)="save()">
         <app-field
           for="code"
           label="Código"

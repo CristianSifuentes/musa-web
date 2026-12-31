@@ -7,7 +7,7 @@ import { Component, input, output } from '@angular/core';
       <nav aria-label="Páginas">
         <button
           type="button"
-          class="btn small"
+          class="link-cta"
           [disabled]="page() <= 1"
           (click)="pageChange.emit(page() - 1)"
         >
@@ -16,7 +16,7 @@ import { Component, input, output } from '@angular/core';
         <span>Página {{ page() }} de {{ pages() }}</span>
         <button
           type="button"
-          class="btn small"
+          class="link-cta"
           [disabled]="page() >= pages()"
           (click)="pageChange.emit(page() + 1)"
         >
@@ -29,9 +29,9 @@ import { Component, input, output } from '@angular/core';
     nav {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 0.75rem;
-      margin-top: 0.75rem;
+      justify-content: center;
+      gap: 2rem;
+      padding-top: 2rem;
       font-variant-numeric: tabular-nums;
     }
   `,

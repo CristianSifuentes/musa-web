@@ -1,15 +1,17 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, contentChild, input, output, TemplateRef } from '@angular/core';
 import { cellText, Column } from './list-query';
+import { StatusMark } from './status-mark';
+import { Thumb } from './thumb';
 
 /** Tabla de solo presentación: quien la usa decide qué filas, en qué orden y con qué acciones. */
 @Component({
   selector: 'app-data-table',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, StatusMark, Thumb],
   template: `
     <!-- Los roles se escriben porque en pantallas estrechas las filas pasan a ser fichas y el navegador los perdería. -->
     <table role="table">
-      <caption class="visually-hidden">
+      <caption class="sr-only">
         {{
           caption()
         }}
@@ -18,6 +20,7 @@ import { cellText, Column } from './list-query';
         <tr role="row">
           @for (column of columns(); track column.key) {
             <th
+              class="label-caps"
               role="columnheader"
               scope="col"
               [class.numeric]="column.numeric"
@@ -32,7 +35,7 @@ import { cellText, Column } from './list-query';
               }
             </th>
           }
-          <th role="columnheader" scope="col"><span class="visually-hidden">Acciones</span></th>
+          <th role="columnheader" scope="col"><span class="sr-only">Acciones</span></th>
         </tr>
       </thead>
       <tbody role="rowgroup">
@@ -40,7 +43,15 @@ import { cellText, Column } from './list-query';
           <tr role="row">
             @for (column of columns(); track column.key) {
               <td role="cell" [class.numeric]="column.numeric" [attr.data-label]="column.label">
-                {{ text(column, row) }}
+                @if (column.mark; as mark) {
+                  <app-status-mark [mark]="mark(row)" [label]="text(column, row)" />
+                } @else if (column.thumb; as thumb) {
+                  <span class="pictured"
+                    ><app-thumb [image]="thumb(row)" />{{ text(column, row) }}</span
+                  >
+                } @else {
+                  {{ text(column, row) }}
+                }
               </td>
             }
             <td role="cell" class="actions">
@@ -55,9 +66,6 @@ import { cellText, Column } from './list-query';
     :host {
       display: block;
       overflow-x: auto;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--surface);
     }
     table {
       width: 100%;
@@ -65,24 +73,34 @@ import { cellText, Column } from './list-query';
     }
     th,
     td {
-      padding: 0.45rem 0.9rem;
-      border-bottom: 1px solid var(--line);
+      height: 2.75rem;
+      padding: 0 1.25rem 0 0;
+      border-bottom: 1px solid var(--color-line);
       text-align: left;
     }
-    tbody tr:last-child td {
-      border-bottom: 0;
-    }
     th {
-      font-size: 0.8125rem;
-      color: var(--muted);
+      height: 2.25rem;
+      border-color: var(--color-ink);
+      color: var(--color-muted);
+    }
+    th:last-child,
+    td:last-child {
+      padding-right: 0;
+    }
+    tbody tr {
+      transition: background-color 0.15s;
+    }
+    tbody tr:hover {
+      background: var(--color-surface);
     }
     th button {
-      min-height: 2rem;
+      min-height: 1.75rem;
       padding: 0;
-      border: 0;
-      background: none;
-      font-weight: 600;
+      text-transform: inherit;
       cursor: pointer;
+    }
+    th button:hover {
+      color: var(--color-ink);
     }
     th span[aria-hidden] {
       display: inline-block;
@@ -97,11 +115,13 @@ import { cellText, Column } from './list-query';
       text-align: right;
       white-space: nowrap;
     }
-    @media (max-width: 40rem) {
-      :host {
-        border: 0;
-        background: none;
-      }
+    .pictured {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.3rem 0;
+    }
+    @media (width < 40rem) {
       thead {
         position: absolute;
         width: 1px;
@@ -116,27 +136,29 @@ import { cellText, Column } from './list-query';
         display: block;
       }
       tr {
-        margin-bottom: 0.75rem;
-        padding: 0.5rem 0;
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        background: var(--surface);
+        padding: 0.9rem 0;
+        border-bottom: 1px solid var(--color-line);
       }
       td,
       .numeric {
         display: flex;
+        align-items: center;
         justify-content: space-between;
         gap: 1rem;
+        height: auto;
+        padding: 0.2rem 0;
         border: 0;
         text-align: right;
+        overflow-wrap: anywhere;
       }
       td[data-label]::before {
         content: attr(data-label);
-        color: var(--muted);
+        color: var(--color-muted);
         text-align: left;
       }
       .actions {
         justify-content: flex-end;
+        padding-top: 0.6rem;
       }
     }
   `,

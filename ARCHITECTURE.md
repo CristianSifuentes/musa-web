@@ -45,6 +45,10 @@ El proxy solo existe en desarrollo. Para publicar, la aplicación y el gateway t
 | Acciones de un pedido | `features/sales/order-rules.ts` | Copia de la tabla de estados de Musa |
 | Datos de SQLDeep (D29) | `core/config.ts` | El último id original de cada tabla |
 | Moneda | `shared/list/format.ts` | Sin símbolo, por decisión |
+| Diseño (D41) | `styles/shop.css` | Copia exacta de la hoja de la tienda. No se edita: `npm run shop:sync` la trae y `npm run shop:check` avisa si se separan |
+| Lo propio del panel (D42) | `styles/panel.css` | Tablas, campos y botones más compactos, con los colores de la tienda |
+| Estados (D43) | `features/sales/order-rules.ts`, `shared/list/status-mark.ts` | Símbolo y palabra, nunca solo color |
+| Fotos (D44) | `public/pieces`, `core/photos.ts` | Copiadas de la tienda, por código de producto |
 
 ## Decisiones
 
@@ -53,6 +57,7 @@ El proxy solo existe en desarrollo. Para publicar, la aplicación y el gateway t
 | Solo lo que trae Angular: signals, `httpResource` y formularios reactivos | NgRx y una librería de componentes: más peso y nada que lo pida | Varias pantallas compartan estado que no venga de Musa |
 | Un componente de lista y uno de formulario para todos los maestros | Copiar cada pantalla | Un maestro necesite algo que obligue a llenarlos de excepciones |
 | El pedido se crea en una sola página | Un asistente por pasos | Los operadores se pierdan en ella |
+| Tailwind y la hoja de la tienda | Una librería compartida: un tercer proyecto para dos aplicaciones | Haya una tercera aplicación |
 | E2E contra Musa real, sin simularla | Simular la API: pasaría aunque el contrato cambie | Musa se pueda levantar en el CI |
 
 ## Riesgos conocidos
@@ -69,7 +74,7 @@ El proxy solo existe en desarrollo. Para publicar, la aplicación y el gateway t
 
 | Qué | Comando | Dónde corre |
 |---|---|---|
-| Formato, fronteras, unitarias y compilación | `format:check`, `boundaries`, `test`, `build` | CI y local |
+| Formato, fronteras, unitarias y compilación | `format:check`, `boundaries`, `shop:check`, `test`, `build` | CI y local |
 | Las 9 tablas contra Musa real | `npm run e2e` | Local |
 | WCAG 2.2 A y AA con axe, en claro y oscuro, y uso con teclado | `npm run e2e -- accessibility` | Local |
 

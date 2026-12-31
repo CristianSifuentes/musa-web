@@ -190,5 +190,8 @@ test('a 360 px no hay desplazamiento horizontal, en claro y en oscuro', async ({
   await page.getByRole('button', { name: 'Tema oscuro' }).click();
   await page.screenshot({ path: 'test-results/oscuro.png' });
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Tema claro' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tema oscuro' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });

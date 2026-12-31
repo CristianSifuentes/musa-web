@@ -53,7 +53,7 @@ export abstract class QuickForm {
 
 const QUICK_STYLES = `
   h2 {
-    font-size: 1.0625rem;
+    font-size: 1.25rem;
   }
   strong {
     font-variant-numeric: tabular-nums;
@@ -80,7 +80,11 @@ const QUICK_STYLES = `
       @if (problem()) {
         <p class="notice error" role="alert">{{ problem() }}</p>
       }
-      <div><button class="btn" type="submit" [disabled]="saving()">Cambiar precio</button></div>
+      <div>
+        <button class="btn btn-secondary" type="submit" [disabled]="saving()">
+          Cambiar precio
+        </button>
+      </div>
     </form>
   `,
   styles: QUICK_STYLES,
@@ -120,7 +124,9 @@ export class ProductPriceForm extends QuickForm {
       @if (problem()) {
         <p class="notice error" role="alert">{{ problem() }}</p>
       }
-      <div><button class="btn" type="submit" [disabled]="saving()">Ajustar stock</button></div>
+      <div>
+        <button class="btn btn-secondary" type="submit" [disabled]="saving()">Ajustar stock</button>
+      </div>
     </form>
     @if (history.hasValue() && history.value().length) {
       <section class="panel" aria-label="Últimos ajustes">
@@ -130,7 +136,7 @@ export class ProductPriceForm extends QuickForm {
             <li>
               <strong>{{ row.delta > 0 ? '+' : '' }}{{ integer(row.delta) }}</strong>
               {{ row.reason }}
-              <span class="muted"
+              <span class="text-muted"
                 >{{ moment(row.createdUtc) }} · de {{ integer(row.oldStock) }} a
                 {{ integer(row.newStock) }}</span
               >
@@ -156,7 +162,7 @@ export class ProductPriceForm extends QuickForm {
       }
       li {
         padding: 0.5rem 0;
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--color-line);
         overflow-wrap: anywhere;
       }
       li span {

@@ -17,6 +17,7 @@ import { BranchesApi, EmployeesApi } from '../../api/organization';
 import { NewOrder, OrdersApi } from '../../api/sales';
 import { isOriginal } from '../../core/config';
 import { applyFieldErrors, toApiError } from '../../core/http/api-error';
+import { thumbOf } from '../../core/photos';
 import { ToastService } from '../../core/ui/toasts';
 import { Field, InputA11y } from '../../shared/form/field';
 import { HasUnsavedChanges } from '../../shared/form/unsaved-changes';
@@ -24,6 +25,7 @@ import { chosen, integer, notBlank } from '../../shared/form/validators';
 import { formatInteger, formatMoney } from '../../shared/list/format';
 import { normalize } from '../../shared/list/list-query';
 import { ServerPage } from '../../shared/list/server-list';
+import { Thumb } from '../../shared/list/thumb';
 import { activeOptions } from '../../shared/master/options';
 import { PurchaseAttempt } from './order-rules';
 
@@ -32,193 +34,221 @@ type LineForm = FormGroup<{ productId: FormControl<number>; quantity: FormContro
 /** Un pedido en una sola página, en el orden en que se piensa: dónde, quién, qué, a dónde y revisar. */
 @Component({
   selector: 'app-order-form-page',
-  imports: [ReactiveFormsModule, RouterLink, Field, InputA11y],
+  imports: [ReactiveFormsModule, RouterLink, Field, InputA11y, Thumb],
   host: { '(window:beforeunload)': 'warnOnClose($event)' },
   template: `
-    <div class="page-head"><h1 tabindex="-1">Nuevo pedido</h1></div>
+    <div class="page-head"><h1 class="text-headline" tabindex="-1">Nuevo pedido</h1></div>
 
     @if (loadError(); as error) {
       <div class="notice error" role="alert">
         <p>{{ error }}</p>
-        <button type="button" class="btn small" (click)="reload()">Reintentar</button>
+        <button type="button" class="link-cta" (click)="reload()">Reintentar</button>
       </div>
     } @else if (!ready()) {
-      <p class="muted" role="status">Cargando…</p>
+      <p class="text-muted" role="status">Cargando…</p>
     } @else {
       <form class="order" [formGroup]="form" (ngSubmit)="save()">
-        <fieldset class="panel form">
-          <legend>Tipo de pedido</legend>
-          <div class="choices">
-            <label
-              ><input type="radio" formControlName="channel" value="online" /> En línea, con
-              envío</label
-            >
-            <label
-              ><input type="radio" formControlName="channel" value="counter" /> De mostrador, en una
-              sucursal</label
-            >
-          </div>
-          @if (counter()) {
-            <div class="pair">
-              <app-field for="branch" label="Sucursal" [control]="form.controls.branchId">
-                <select
-                  appInput
-                  id="branch"
-                  formControlName="branchId"
-                  (change)="form.controls.employeeId.setValue(0)"
+        <div class="parts">
+          <fieldset class="form">
+            <legend>
+              <span class="label-caps text-muted" aria-hidden="true">1</span> Tipo de pedido
+            </legend>
+            <div class="choices">
+              <label
+                ><input type="radio" formControlName="channel" value="online" /> En línea, con
+                envío</label
+              >
+              <label
+                ><input type="radio" formControlName="channel" value="counter" /> De mostrador, en
+                una sucursal</label
+              >
+            </div>
+            @if (counter()) {
+              <div class="pair">
+                <app-field for="branch" label="Sucursal" [control]="form.controls.branchId">
+                  <select
+                    appInput
+                    id="branch"
+                    formControlName="branchId"
+                    (change)="form.controls.employeeId.setValue(0)"
+                  >
+                    <option [ngValue]="0" disabled>Elige una sucursal</option>
+                    @for (option of branchOptions(); track option.id) {
+                      <option [ngValue]="option.id">{{ option.label }}</option>
+                    }
+                  </select>
+                </app-field>
+                <app-field
+                  for="employee"
+                  label="Empleado"
+                  [hint]="employeeHint()"
+                  [control]="form.controls.employeeId"
                 >
-                  <option [ngValue]="0" disabled>Elige una sucursal</option>
-                  @for (option of branchOptions(); track option.id) {
-                    <option [ngValue]="option.id">{{ option.label }}</option>
-                  }
-                </select>
-              </app-field>
-              <app-field
-                for="employee"
-                label="Empleado"
-                [hint]="employeeHint()"
-                [control]="form.controls.employeeId"
-              >
-                <select appInput id="employee" formControlName="employeeId">
-                  <option [ngValue]="0" disabled>Elige un empleado</option>
-                  @for (option of employeeOptions(); track option.id) {
-                    <option [ngValue]="option.id">{{ option.label }}</option>
-                  }
-                </select>
-              </app-field>
-            </div>
-          }
-        </fieldset>
-
-        <fieldset class="panel form">
-          <legend>Cliente</legend>
-          <div class="pair">
-            <label class="filter">
-              Buscar cliente
-              <input
-                class="input"
-                type="search"
-                maxlength="120"
-                placeholder="Nombre o correo"
-                (input)="searchCustomer($event)"
-              />
-            </label>
-            <app-field
-              for="customer"
-              label="Cliente"
-              [hint]="customerHint()"
-              [control]="form.controls.customerId"
-            >
-              <select appInput id="customer" formControlName="customerId">
-                <option [ngValue]="0" disabled>Elige un cliente</option>
-                @for (customer of customerOptions(); track customer.customerId) {
-                  <option [ngValue]="customer.customerId">
-                    {{ customer.firstName }} {{ customer.lastName }} · {{ customer.email }}
-                  </option>
-                }
-              </select>
-            </app-field>
-          </div>
-        </fieldset>
-
-        <fieldset class="panel form">
-          <legend>Productos</legend>
-          <div class="pair">
-            <label class="filter">
-              Buscar producto
-              <input
-                class="input"
-                type="search"
-                placeholder="Nombre o código"
-                [value]="productSearch()"
-                (input)="searchProduct($event)"
-              />
-            </label>
-            <label class="filter">
-              Producto
-              <select #picker class="input" id="product" (change)="add(picker)">
-                <option value="">
-                  {{ productOptions().length ? 'Elige para añadirlo' : 'Ninguno coincide' }}
-                </option>
-                @for (product of productOptions(); track product.productId) {
-                  <option [value]="product.productId" [disabled]="product.stock < 1">
-                    {{ product.name }} · {{ money(product.price) }} ·
-                    {{ product.stock < 1 ? 'agotado' : 'quedan ' + integer(product.stock) }}
-                  </option>
-                }
-              </select>
-            </label>
-          </div>
-          @if (linesMissing()) {
-            <p class="missing" role="alert">Añade al menos un producto.</p>
-          }
-          @for (line of lines.controls; track line; let i = $index) {
-            @let product = productOf(line);
-            <div class="line" role="group" [attr.aria-label]="product.name">
-              <div>
-                <strong>{{ product.name }}</strong>
-                <span class="muted">{{ money(product.price) }} por unidad</span>
+                  <select appInput id="employee" formControlName="employeeId">
+                    <option [ngValue]="0" disabled>Elige un empleado</option>
+                    @for (option of employeeOptions(); track option.id) {
+                      <option [ngValue]="option.id">{{ option.label }}</option>
+                    }
+                  </select>
+                </app-field>
               </div>
-              <app-field
-                [for]="'quantity-' + product.productId"
-                label="Cantidad"
-                [hint]="stockHint(line, product)"
-                [control]="line.controls.quantity"
-              >
-                <input
-                  appInput
-                  [id]="'quantity-' + product.productId"
-                  type="number"
-                  min="1"
-                  step="1"
-                  [formControl]="line.controls.quantity"
-                />
-              </app-field>
-              <button
-                type="button"
-                class="btn small"
-                [attr.aria-label]="'Quitar ' + product.name"
-                (click)="remove(i)"
-              >
-                Quitar
-              </button>
-            </div>
-          }
-        </fieldset>
+            }
+          </fieldset>
 
-        <fieldset class="panel form" formGroupName="delivery">
-          <legend>{{ counter() ? 'Envío (opcional)' : 'Envío' }}</legend>
-          @if (counter()) {
-            <label
-              ><input type="checkbox" [formControl]="form.controls.ship" /> Enviarlo a una
-              dirección</label
-            >
-          }
-          @if (shipping()) {
-            <app-field
-              for="street"
-              label="Calle y número"
-              [control]="form.controls.delivery.controls.street"
-            >
-              <input appInput id="street" formControlName="street" autocomplete="off" />
-            </app-field>
+          <fieldset class="form">
+            <legend><span class="label-caps text-muted" aria-hidden="true">2</span> Cliente</legend>
             <div class="pair">
-              <app-field for="city" label="Ciudad" [control]="form.controls.delivery.controls.city">
-                <input appInput id="city" formControlName="city" autocomplete="off" />
-              </app-field>
+              <label class="filter label-caps">
+                Buscar cliente
+                <input
+                  class="input-line control"
+                  type="search"
+                  maxlength="120"
+                  placeholder="Nombre o correo"
+                  (input)="searchCustomer($event)"
+                />
+              </label>
               <app-field
-                for="country"
-                label="País"
-                [control]="form.controls.delivery.controls.country"
+                for="customer"
+                label="Cliente"
+                [hint]="customerHint()"
+                [control]="form.controls.customerId"
               >
-                <input appInput id="country" formControlName="country" autocomplete="off" />
+                <select appInput id="customer" formControlName="customerId">
+                  <option [ngValue]="0" disabled>Elige un cliente</option>
+                  @for (customer of customerOptions(); track customer.customerId) {
+                    <option [ngValue]="customer.customerId">
+                      {{ customer.firstName }} {{ customer.lastName }} · {{ customer.email }}
+                    </option>
+                  }
+                </select>
               </app-field>
             </div>
-          }
-        </fieldset>
+          </fieldset>
 
-        <fieldset class="panel form">
+          <fieldset class="form">
+            <legend>
+              <span class="label-caps text-muted" aria-hidden="true">3</span> Productos
+            </legend>
+            <div class="pair">
+              <label class="filter label-caps">
+                Buscar producto
+                <input
+                  class="input-line control"
+                  type="search"
+                  placeholder="Nombre o código"
+                  [value]="productSearch()"
+                  (input)="searchProduct($event)"
+                />
+              </label>
+              <label class="filter label-caps">
+                Producto
+                <select #picker class="input-line control" id="product" (change)="add(picker)">
+                  <option value="">
+                    {{ productOptions().length ? 'Elige para añadirlo' : 'Ninguno coincide' }}
+                  </option>
+                  @for (product of productOptions(); track product.productId) {
+                    <option [value]="product.productId" [disabled]="product.stock < 1">
+                      {{ product.name }} · {{ money(product.price) }} ·
+                      {{ product.stock < 1 ? 'agotado' : 'quedan ' + integer(product.stock) }}
+                    </option>
+                  }
+                </select>
+              </label>
+            </div>
+            @if (linesMissing()) {
+              <p class="text-error" role="alert">Añade al menos un producto.</p>
+            }
+            @for (line of lines.controls; track line; let i = $index) {
+              @let product = productOf(line);
+              <div class="line" role="group" [attr.aria-label]="product.name">
+                <div class="piece">
+                  <app-thumb [image]="thumb(product.productCode)" />
+                  <span
+                    >{{ product.name }}<br /><span class="text-muted"
+                      >{{ money(product.price) }} por unidad</span
+                    ></span
+                  >
+                </div>
+                <app-field
+                  [for]="'quantity-' + product.productId"
+                  label="Cantidad"
+                  [hint]="stockHint(line, product)"
+                  [control]="line.controls.quantity"
+                >
+                  <input
+                    appInput
+                    [id]="'quantity-' + product.productId"
+                    type="number"
+                    min="1"
+                    step="1"
+                    [formControl]="line.controls.quantity"
+                  />
+                </app-field>
+                <button
+                  type="button"
+                  class="link-cta"
+                  [attr.aria-label]="'Quitar ' + product.name"
+                  (click)="remove(i)"
+                >
+                  Quitar
+                </button>
+              </div>
+            }
+          </fieldset>
+
+          <fieldset class="form" formGroupName="delivery">
+            <legend>
+              <span class="label-caps text-muted" aria-hidden="true">4</span>
+              {{ counter() ? 'Envío (opcional)' : 'Envío' }}
+            </legend>
+            @if (counter()) {
+              <label
+                ><input type="checkbox" [formControl]="form.controls.ship" /> Enviarlo a una
+                dirección</label
+              >
+            }
+            @if (shipping()) {
+              <app-field
+                for="street"
+                label="Calle y número"
+                [control]="form.controls.delivery.controls.street"
+              >
+                <input appInput id="street" formControlName="street" autocomplete="off" />
+              </app-field>
+              <div class="pair">
+                <app-field
+                  for="city"
+                  label="Ciudad"
+                  [control]="form.controls.delivery.controls.city"
+                >
+                  <input appInput id="city" formControlName="city" autocomplete="off" />
+                </app-field>
+                <app-field
+                  for="country"
+                  label="País"
+                  [control]="form.controls.delivery.controls.country"
+                >
+                  <input appInput id="country" formControlName="country" autocomplete="off" />
+                </app-field>
+              </div>
+            }
+          </fieldset>
+        </div>
+        <fieldset class="panel form review">
           <legend>Revisar</legend>
+          @if (lines.length) {
+            <ul>
+              @for (line of lines.controls; track line) {
+                @let product = productOf(line);
+                @let quantity = line.controls.quantity.value ?? 0;
+                <li>
+                  <span>{{ integer(quantity) }} × {{ product.name }}</span>
+                  <span>{{ money(quantity * product.price) }}</span>
+                </li>
+              }
+            </ul>
+          }
           <app-field
             for="notes"
             label="Notas"
@@ -228,7 +258,7 @@ type LineForm = FormGroup<{ productId: FormControl<number>; quantity: FormContro
             <textarea appInput id="notes" rows="2" formControlName="notes"></textarea>
           </app-field>
           <p>
-            Total estimado: <strong>{{ money(estimate()) }}</strong> <br /><span class="muted"
+            Total estimado: <strong>{{ money(estimate()) }}</strong> <br /><span class="text-muted"
               >El definitivo lo calcula Musa con el precio del momento.</span
             >
           </p>
@@ -236,13 +266,13 @@ type LineForm = FormGroup<{ productId: FormControl<number>; quantity: FormContro
             <p class="notice error" role="alert">{{ problem() }}</p>
           }
           @if (saving()) {
-            <p class="muted" role="status">Reservando el stock. Puede tardar unos segundos…</p>
+            <p class="text-muted" role="status">Reservando el stock. Puede tardar unos segundos…</p>
           }
           <div class="actions">
-            <button class="btn primary" type="submit" [disabled]="saving()">
+            <button class="btn btn-primary" type="submit" [disabled]="saving()">
               {{ saving() ? 'Creando…' : 'Crear pedido' }}
             </button>
-            <a class="btn" routerLink="/orders">Cancelar</a>
+            <a class="btn btn-secondary" routerLink="/orders">Cancelar</a>
           </div>
         </fieldset>
       </form>
@@ -251,54 +281,104 @@ type LineForm = FormGroup<{ productId: FormControl<number>; quantity: FormContro
   styles: `
     .order {
       display: grid;
-      gap: 1rem;
-      max-width: 46rem;
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      align-items: start;
+      gap: 3rem clamp(2rem, 6vw, 5rem);
+    }
+    .parts {
+      display: grid;
+      gap: 3rem;
     }
     fieldset {
       min-width: 0;
       max-width: none;
-      margin: 0;
     }
     legend {
-      float: left; /* dentro del panel, no sobre su borde */
+      float: left; /* dentro del recuadro, no sobre su borde */
       width: 100%;
-      padding: 0;
-      font-size: 1.0625rem;
-      font-weight: 650;
+      font-size: 1.25rem;
     }
-    .choices,
-    .actions {
+    legend span {
+      margin-right: 0.5rem;
+      vertical-align: 0.15em;
+    }
+    .review {
+      position: sticky;
+      top: 10rem;
+    }
+    .review li {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem 1.5rem;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--color-line);
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+    .review strong {
+      font-size: 1.5rem;
+      font-weight: 400;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+      gap: 0.75rem;
+    }
+    .choices label {
+      position: relative;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--field-line);
+      transition: border-color 0.2s;
+    }
+    .choices label:hover,
+    .choices label:has(:checked) {
+      border-color: var(--color-ink);
+    }
+    .choices label:has(:checked) {
+      box-shadow: inset 0 0 0 1px var(--color-ink);
+    }
+    .choices label:has(:focus-visible) {
+      outline: 1px solid var(--color-ink);
+      outline-offset: 3px;
+    }
+    .choices input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
     }
     .actions {
-      column-gap: 0.5rem;
+      display: grid;
+      gap: 0.75rem;
     }
     .line {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 9rem auto;
-      align-items: start;
-      gap: 1rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid var(--line);
+      grid-template-columns: minmax(0, 1fr) 8rem auto;
+      align-items: center;
+      gap: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--color-line);
     }
-    .line > div {
-      display: grid;
+    .piece {
+      --thumb: 4.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
       overflow-wrap: anywhere;
     }
-    .missing {
-      color: var(--danger);
+    @media (width < 64rem) {
+      .order {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .review {
+        position: static;
+      }
     }
-    textarea {
-      padding-block: 0.5rem;
-      resize: vertical;
-    }
-    @media (max-width: 34rem) {
+    @media (width < 40rem) {
       .line {
         grid-template-columns: 1fr auto;
       }
-      .line > div {
+      .piece {
         grid-column: 1 / -1;
       }
     }
@@ -316,6 +396,7 @@ export class OrderFormPage implements HasUnsavedChanges {
 
   protected readonly money = formatMoney;
   protected readonly integer = formatInteger;
+  protected readonly thumb = thumbOf;
   protected readonly lines = new FormArray<LineForm>([]);
   protected readonly form = this.fb.group({
     channel: this.fb.control<'online' | 'counter'>('online'),
@@ -487,10 +568,18 @@ export class OrderFormPage implements HasUnsavedChanges {
     this.lines.markAsDirty();
   }
 
-  protected productOf(line: LineForm): Pick<Product, 'productId' | 'name' | 'price' | 'stock'> {
+  protected productOf(
+    line: LineForm,
+  ): Pick<Product, 'productId' | 'productCode' | 'name' | 'price' | 'stock'> {
     const productId = line.controls.productId.value;
     return (
-      this.catalog().get(productId) ?? { productId, name: `#${productId}`, price: 0, stock: 0 }
+      this.catalog().get(productId) ?? {
+        productId,
+        productCode: '',
+        name: `#${productId}`,
+        price: 0,
+        stock: 0,
+      }
     );
   }
 

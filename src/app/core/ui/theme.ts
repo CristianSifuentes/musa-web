@@ -20,7 +20,6 @@ export class ThemeService {
 
   private initial(): Theme {
     const chosen = document.documentElement.dataset['theme'];
-    if (chosen === 'light' || chosen === 'dark') return chosen;
-    return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return chosen === 'dark' ? 'dark' : 'light'; // lo pone index.html antes de pintar
   }
 }

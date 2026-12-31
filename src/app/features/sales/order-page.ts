@@ -6,6 +6,7 @@ import { ProductsApi } from '../../api/catalog';
 import { CustomerNames } from '../../api/customers';
 import { BranchesApi, EmployeesApi } from '../../api/organization';
 import { Order, ORDERS_URL, OrdersApi } from '../../api/sales';
+import { thumbOf } from '../../core/photos';
 import { toApiError } from '../../core/http/api-error';
 import { ConfirmRequest, ConfirmService } from '../../core/ui/confirm';
 import { ToastService } from '../../core/ui/toasts';
@@ -13,16 +14,21 @@ import { Field, InputA11y } from '../../shared/form/field';
 import { HasUnsavedChanges } from '../../shared/form/unsaved-changes';
 import { notBlank } from '../../shared/form/validators';
 import { formatInteger, formatMoment, formatMoney } from '../../shared/list/format';
+import { StatusMark } from '../../shared/list/status-mark';
+import { Thumb } from '../../shared/list/thumb';
 import { nameLookup } from '../../shared/master/options';
-import { actionsFor, OrderAction, STATUS_LABEL } from './order-rules';
+import { actionsFor, OrderAction, STATUS_LABEL, STATUS_MARK, stepsOf } from './order-rules';
 
 @Component({
   selector: 'app-order-page',
-  imports: [ReactiveFormsModule, RouterLink, Field, InputA11y],
+  imports: [ReactiveFormsModule, RouterLink, Field, InputA11y, StatusMark, Thumb],
   template: `
     <div class="page-head">
-      <h1 tabindex="-1">Pedido {{ id() }}</h1>
-      <button type="button" class="btn" (click)="resource.reload()">Actualizar</button>
+      <div>
+        <a class="link-cta" routerLink="/orders">Volver a pedidos</a>
+        <h1 class="text-headline mt-3" tabindex="-1">Pedido {{ id() }}</h1>
+      </div>
+      <button type="button" class="link-cta" (click)="resource.reload()">Actualizar</button>
     </div>
 
     @if (missing()) {
@@ -35,74 +41,91 @@ import { actionsFor, OrderAction, STATUS_LABEL } from './order-rules';
       <p class="notice error" role="alert">{{ message(error) }}</p>
     } @else if (order(); as order) {
       <div class="layout">
-        <section class="panel" aria-label="Datos del pedido">
+        <section aria-label="Datos del pedido">
+          @if (steps().length) {
+            <ol class="steps" aria-label="Avance">
+              @for (step of steps(); track step.label) {
+                <li [class]="step.state" [attr.aria-current]="step.state === 'now' ? 'step' : null">
+                  <span class="label-caps" [class.text-muted]="step.state === 'pending'">{{
+                    step.label
+                  }}</span>
+                  <span class="text-muted">{{ STEP_TEXT[step.state] }}</span>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="notice stopped">
+              <app-status-mark [mark]="mark(order)" [label]="label(order)" />
+            </p>
+          }
           <dl>
-            <div>
-              <dt>Estado</dt>
-              <dd>
-                <strong>{{ label(order) }}</strong>
-              </dd>
-            </div>
             @if (order.reason) {
               <div>
-                <dt>Motivo</dt>
+                <dt class="label-caps text-muted">Motivo</dt>
                 <dd>{{ order.reason }}</dd>
               </div>
             }
             <div>
-              <dt>Fecha</dt>
+              <dt class="label-caps text-muted">Fecha</dt>
               <dd>{{ moment(order.orderDate) }}</dd>
             </div>
             <div>
-              <dt>Cliente</dt>
+              <dt class="label-caps text-muted">Cliente</dt>
               <dd>{{ customers.name(order.customerId) }}</dd>
             </div>
             @if (order.branchId !== null) {
               <div>
-                <dt>Sucursal</dt>
+                <dt class="label-caps text-muted">Sucursal</dt>
                 <dd>{{ branch()(order.branchId) }}</dd>
               </div>
               <div>
-                <dt>Empleado</dt>
+                <dt class="label-caps text-muted">Empleado</dt>
                 <dd>{{ employee()(order.employeeId!) }}</dd>
               </div>
             }
             @if (order.delivery; as to) {
               <div>
-                <dt>Envío</dt>
+                <dt class="label-caps text-muted">Envío</dt>
                 <dd>{{ to.street }}, {{ to.city }}, {{ to.country }}</dd>
               </div>
             }
             @if (order.trackingNumber) {
               <div>
-                <dt>Guía</dt>
+                <dt class="label-caps text-muted">Guía</dt>
                 <dd>{{ order.trackingNumber }}</dd>
               </div>
             }
             @if (order.notes) {
               <div>
-                <dt>Notas</dt>
+                <dt class="label-caps text-muted">Notas</dt>
                 <dd>{{ order.notes }}</dd>
               </div>
             }
           </dl>
           <div class="scroll">
             <table>
-              <caption class="visually-hidden">
+              <caption class="sr-only">
                 Productos del pedido
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Producto</th>
-                  <th scope="col">Cantidad</th>
-                  <th scope="col">Precio</th>
-                  <th scope="col">Importe</th>
+                  <th class="label-caps" scope="col">Producto</th>
+                  <th class="label-caps" scope="col">Cantidad</th>
+                  <th class="label-caps" scope="col">Precio</th>
+                  <th class="label-caps" scope="col">Importe</th>
                 </tr>
               </thead>
               <tbody>
                 @for (line of order.lines; track line.orderLineId) {
                   <tr>
-                    <td>{{ product()(line.productId) }}</td>
+                    <td>
+                      <span class="piece">
+                        @if (code(line.productId); as code) {
+                          <app-thumb [image]="thumb(code)" />
+                        }
+                        {{ product()(line.productId) }}
+                      </span>
+                    </td>
                     <td>{{ integer(line.quantity) }}</td>
                     <td>{{ money(line.unitPrice) }}</td>
                     <td>{{ money(line.quantity * line.unitPrice) }}</td>
@@ -111,7 +134,7 @@ import { actionsFor, OrderAction, STATUS_LABEL } from './order-rules';
               </tbody>
               <tfoot>
                 <tr>
-                  <th scope="row" colspan="3">Total</th>
+                  <th class="label-caps" scope="row" colspan="3">Total</th>
                   <td>
                     <strong>{{ money(order.total) }}</strong>
                   </td>
@@ -121,20 +144,20 @@ import { actionsFor, OrderAction, STATUS_LABEL } from './order-rules';
           </div>
         </section>
 
-        <section class="side" aria-label="Acciones">
+        <section class="side panel" aria-label="Acciones">
           @if (problem()) {
             <p class="notice error" role="alert">{{ problem() }}</p>
           }
           @if (!actions().length) {
-            <p class="muted">Este pedido ya terminó: no admite cambios.</p>
+            <p>Este pedido ya terminó: no admite cambios.</p>
           }
           @if (can('pay')) {
-            <button type="button" class="btn primary" [disabled]="busy()" (click)="pay(order)">
+            <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="pay(order)">
               Marcar como pagado
             </button>
           }
           @if (can('dispatch')) {
-            <form class="panel form" [formGroup]="dispatchForm" (ngSubmit)="dispatch(order)">
+            <form class="form" [formGroup]="dispatchForm" (ngSubmit)="dispatch(order)">
               <app-field
                 for="tracking"
                 label="Número de guía"
@@ -143,17 +166,22 @@ import { actionsFor, OrderAction, STATUS_LABEL } from './order-rules';
                 <input appInput id="tracking" formControlName="trackingNumber" autocomplete="off" />
               </app-field>
               <div>
-                <button type="submit" class="btn primary" [disabled]="busy()">Despachar</button>
+                <button type="submit" class="btn btn-primary" [disabled]="busy()">Despachar</button>
               </div>
             </form>
           }
           @if (can('complete')) {
-            <button type="button" class="btn primary" [disabled]="busy()" (click)="complete(order)">
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="busy()"
+              (click)="complete(order)"
+            >
               Marcar como completado
             </button>
           }
           @if (can('cancel')) {
-            <form class="panel form" [formGroup]="cancelForm" (ngSubmit)="cancel(order)">
+            <form class="form" [formGroup]="cancelForm" (ngSubmit)="cancel(order)">
               <app-field
                 for="reason"
                 label="Motivo de la cancelación"
@@ -163,43 +191,93 @@ import { actionsFor, OrderAction, STATUS_LABEL } from './order-rules';
                 <input appInput id="reason" formControlName="reason" autocomplete="off" />
               </app-field>
               <div>
-                <button type="submit" class="btn danger" [disabled]="busy()">
+                <button type="submit" class="btn btn-danger" [disabled]="busy()">
                   Cancelar pedido
                 </button>
               </div>
             </form>
           }
-          <a routerLink="/orders">Volver a pedidos</a>
         </section>
       </div>
     } @else {
-      <p class="muted" role="status">Cargando el pedido…</p>
+      <p class="text-muted" role="status">Cargando el pedido…</p>
     }
   `,
   styles: `
     .layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+      grid-template-columns: minmax(0, 1fr) 22rem;
       align-items: start;
-      gap: 1.25rem;
+      gap: 3rem clamp(2rem, 6vw, 5rem);
+      padding-top: 1rem;
     }
     .side {
+      position: sticky;
+      top: 10rem;
       display: grid;
-      gap: 1rem;
+      gap: 1.75rem;
+    }
+    .side > form ~ form,
+    .side > button ~ form {
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--color-line);
+    }
+    .side .btn {
+      width: 100%;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-bottom: 2.5rem;
+    }
+    .steps li {
+      position: relative;
+      display: grid;
+      gap: 0.2rem;
+      padding-top: 1.75rem;
+    }
+    .steps li::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      left: 0;
+      width: 0.95rem;
+      height: 0.95rem;
+      border: 1px solid var(--color-ink);
+      border-radius: 50%;
+      background: var(--color-canvas);
+    }
+    .steps .done::before,
+    .steps .now::before {
+      background: var(--color-ink);
+    }
+    .steps li:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 0.45rem;
+      right: 0;
+      left: 0;
+      height: 1px;
+      background: var(--color-line);
+    }
+    .steps li.done::after {
+      background: var(--color-ink);
+    }
+    .steps li.now:not(:last-child)::after {
+      background: linear-gradient(90deg, var(--color-ink) 50%, var(--color-line) 50%);
+    }
+    .stopped {
+      margin-bottom: 2rem;
     }
     dl {
-      margin: 0 0 1.25rem;
-    }
-    dl div {
       display: grid;
-      grid-template-columns: 6.5rem minmax(0, 1fr);
-      padding: 0.3rem 0;
-    }
-    dt {
-      color: var(--muted);
+      grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+      gap: 1.5rem 2rem;
+      margin-bottom: 2.5rem;
     }
     dd {
-      margin: 0;
+      margin-top: 0.3rem;
       overflow-wrap: anywhere;
     }
     .scroll {
@@ -212,8 +290,8 @@ import { actionsFor, OrderAction, STATUS_LABEL } from './order-rules';
     }
     th,
     td {
-      padding: 0.45rem 0.5rem;
-      border-top: 1px solid var(--line);
+      padding: 0.9rem 0 0.9rem 1rem;
+      border-bottom: 1px solid var(--color-line);
       text-align: right;
     }
     th:first-child,
@@ -223,13 +301,47 @@ import { actionsFor, OrderAction, STATUS_LABEL } from './order-rules';
       overflow-wrap: anywhere;
     }
     thead th {
-      border-top: 0;
-      color: var(--muted);
-      font-size: 0.8125rem;
+      padding-block: 0.6rem;
+      border-color: var(--color-ink);
+      color: var(--color-muted);
     }
-    @media (max-width: 52rem) {
+    tfoot th,
+    tfoot td {
+      border: 0;
+    }
+    tfoot strong {
+      font-size: 1.5rem;
+      font-weight: 400;
+    }
+    .piece {
+      --thumb: 4.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    @media (width < 64rem) {
       .layout {
         grid-template-columns: minmax(0, 1fr);
+      }
+      .side {
+        position: static;
+      }
+    }
+    @media (width < 40rem) {
+      .steps .label-caps {
+        font-size: 0.5625rem;
+        letter-spacing: 0.04em;
+      }
+      .piece {
+        --thumb: 2.5rem;
+        gap: 0.75rem;
+      }
+      th,
+      td {
+        padding-left: 0.5rem;
+      }
+      th.label-caps {
+        letter-spacing: 0.02em;
       }
     }
   `,
@@ -273,6 +385,20 @@ export class OrderPage implements HasUnsavedChanges {
   protected readonly integer = formatInteger;
   protected readonly moment = formatMoment;
   protected readonly label = (order: Order) => STATUS_LABEL[order.status] ?? order.status;
+  protected readonly mark = (order: Order) => STATUS_MARK[order.status] ?? 'empty';
+  protected readonly steps = computed(() => (this.order() ? stepsOf(this.order()!.status) : []));
+  protected readonly STEP_TEXT = { done: 'Hecho', now: 'Ahora', pending: 'Pendiente' } as const;
+  protected readonly thumb = thumbOf;
+  private readonly codes = computed(
+    () =>
+      new Map(
+        (this.products.all.hasValue() ? this.products.all.value() : []).map((p) => [
+          p.productId,
+          p.productCode,
+        ]),
+      ),
+  );
+  protected readonly code = (productId: number) => this.codes().get(productId);
   protected readonly message = (error: unknown) => toApiError(error).message;
   protected readonly product = computed(() =>
     nameLookup(

@@ -7,11 +7,10 @@ export const SECTIONS = [
     ],
   },
   {
-    title: 'Organización',
+    title: 'Catálogo',
     links: [
-      { path: '/countries', label: 'Países', about: 'Dónde hay sucursales y clientes' },
-      { path: '/branches', label: 'Sucursales', about: 'Las tiendas y su dirección' },
-      { path: '/employees', label: 'Empleados', about: 'Quién atiende en cada sucursal' },
+      { path: '/products', label: 'Productos', about: 'Lo que se vende, con su precio y su stock' },
+      { path: '/categories', label: 'Categorías', about: 'Cómo se agrupan los productos' },
     ],
   },
   {
@@ -22,10 +21,11 @@ export const SECTIONS = [
     ],
   },
   {
-    title: 'Catálogo',
+    title: 'Organización',
     links: [
-      { path: '/products', label: 'Productos', about: 'Lo que se vende, con su precio y su stock' },
-      { path: '/categories', label: 'Categorías', about: 'Cómo se agrupan los productos' },
+      { path: '/branches', label: 'Sucursales', about: 'Las tiendas y su dirección' },
+      { path: '/employees', label: 'Empleados', about: 'Quién atiende en cada sucursal' },
+      { path: '/countries', label: 'Países', about: 'Dónde hay sucursales y clientes' },
     ],
   },
 ] as const;

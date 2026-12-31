@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { CategoriesApi, Product, ProductsApi } from '../../api/catalog';
 import { PAGE_SIZE } from '../../core/config';
+import { thumbOf } from '../../core/photos';
 import { formatInteger, formatMoney } from '../../shared/list/format';
 import { Column, queryRows } from '../../shared/list/list-query';
 import { MasterList, RowInfo } from '../../shared/master/master-list';
@@ -28,9 +29,9 @@ import { PRODUCT } from './nouns';
       [sort]="sort() ?? 'name'"
       (retry)="api.all.reload()"
     >
-      <label filter class="filter">
+      <label filter class="filter label-caps">
         Categoría
-        <select class="input" (change)="filterCategory($event)">
+        <select class="input-line control" (change)="filterCategory($event)">
           <option value="">Todas</option>
           @for (category of categories(); track category.categoryId) {
             <option [value]="category.categoryId" [selected]="category.categoryId === categoryId()">
@@ -68,8 +69,13 @@ export class ProductsPage {
       (c) => c.name,
     );
     return [
+      {
+        key: 'name',
+        label: 'Nombre',
+        value: (r) => r.name,
+        thumb: (r) => thumbOf(r.productCode),
+      },
       { key: 'code', label: 'Código', value: (r) => r.productCode },
-      { key: 'name', label: 'Nombre', value: (r) => r.name },
       { key: 'category', label: 'Categoría', value: (r) => category(r.categoryId) },
       {
         key: 'price',

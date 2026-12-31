@@ -1,3 +1,6 @@
+import type { Mark } from './status-mark';
+import type { ThumbImage } from './thumb';
+
 export interface Column<T> {
   key: string;
   label: string;
@@ -6,6 +9,10 @@ export interface Column<T> {
   /** Lo que se ve y se busca, si es distinto (una fecha, por ejemplo). */
   display?: (row: T) => string;
   numeric?: boolean;
+  /** El símbolo que acompaña al texto de un estado (D43). */
+  mark?: (row: T) => Mark;
+  /** La foto que va delante del texto (D44). */
+  thumb?: (row: T) => ThumbImage;
 }
 
 export interface ListPage<T> {

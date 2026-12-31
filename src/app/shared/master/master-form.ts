@@ -65,7 +65,9 @@ export abstract class MasterFormPage implements HasUnsavedChanges {
   imports: [RouterLink],
   template: `
     <div class="page-head">
-      <h1 tabindex="-1">{{ id() === null ? agree('Nuevo') : 'Editar' }} {{ noun().one }}</h1>
+      <h1 class="text-headline" tabindex="-1">
+        {{ id() === null ? agree('Nuevo') : 'Editar' }} {{ noun().one }}
+      </h1>
     </div>
     @if (missing()) {
       <p class="notice">
@@ -80,17 +82,12 @@ export abstract class MasterFormPage implements HasUnsavedChanges {
     } @else if (error()) {
       <div class="notice error" role="alert">
         <p>{{ message() }}</p>
-        <button type="button" class="btn small" (click)="retry.emit()">Reintentar</button>
+        <button type="button" class="link-cta" (click)="retry.emit()">Reintentar</button>
       </div>
     } @else if (!ready()) {
-      <p class="muted" role="status">Cargando…</p>
+      <p class="text-muted" role="status">Cargando…</p>
     } @else {
       <ng-content />
-    }
-  `,
-  styles: `
-    .notice .btn {
-      margin-top: 0.75rem;
     }
   `,
 })
@@ -122,21 +119,21 @@ export class FormShell {
       <p class="notice error" role="alert">{{ problem() }}</p>
     }
     <div>
-      <button class="btn primary" type="submit" [disabled]="saving()">
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
         {{ saving() ? 'Guardando…' : 'Guardar ' + noun().one }}
       </button>
-      <a class="btn" [routerLink]="path()">Cancelar</a>
+      <a class="btn btn-secondary" [routerLink]="path()">Cancelar</a>
     </div>
   `,
   styles: `
     :host {
       display: grid;
-      gap: 1.1rem;
+      gap: 1.5rem;
     }
     div {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.75rem;
     }
   `,
 })

@@ -1,13 +1,19 @@
 import { APIRequestContext, expect, test } from '@playwright/test';
-import { row, watchConsole } from './support';
+import { json, row, watchConsole } from './support';
 
 const API = '/api/organization/countries';
 const created: number[] = [];
 
+interface Country {
+  countryId: number;
+  countryCode: string;
+  name: string;
+}
+
 /** Un código libre: Musa no borra, así que otras corridas ya usaron algunos. */
 async function freeCode(request: APIRequestContext): Promise<string> {
   const used = new Set(
-    (await (await request.get(API)).json()).map((c: { countryCode: string }) => c.countryCode),
+    (await json<{ countryCode: string }[]>(request.get(API))).map((c) => c.countryCode),
   );
   const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   const free = letters.flatMap((a) => letters.map((b) => a + b)).filter((code) => !used.has(code));
@@ -20,9 +26,9 @@ async function newCountry(request: APIRequestContext) {
     data: { countryCode: await freeCode(request), name, continent: 'Prueba' },
   });
   expect(response.status()).toBe(201);
-  const country = await response.json();
+  const country = (await response.json()) as Country;
   created.push(country.countryId);
-  return country as { countryId: number; countryCode: string; name: string };
+  return country;
 }
 
 watchConsole();
@@ -46,7 +52,7 @@ test('crear, buscar, editar, retirar y reactivar un país', async ({ page, reque
     (r) => r.url().endsWith(API) && r.request().method() === 'POST',
   );
   await page.getByRole('button', { name: 'Guardar país' }).click();
-  created.push((await (await response).json()).countryId);
+  created.push((await json<Country>(response)).countryId);
   await expect(page.getByText(`${name}: guardado.`)).toBeVisible();
 
   await page.getByLabel('Buscar').fill(name.toLowerCase());
@@ -112,7 +118,7 @@ test('un doble clic en guardar crea un solo país', async ({ page, request }) =>
   await page.getByLabel('Continente').fill('Prueba');
   await page.getByRole('button', { name: 'Guardar país' }).dblclick();
   await expect(page.getByText(`${name}: guardado.`)).toBeVisible();
-  const all: { countryId: number; name: string }[] = await (await request.get(API)).json();
+  const all = await json<Country[]>(request.get(API));
   const mine = all.filter((c) => c.name === name);
   created.push(...mine.map((c) => c.countryId));
   expect(mine).toHaveLength(1);

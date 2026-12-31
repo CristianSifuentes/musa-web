@@ -1,4 +1,4 @@
-import { APIRequestContext, expect, Page, test } from '@playwright/test';
+import { APIRequestContext, APIResponse, expect, Page, Response, test } from '@playwright/test';
 
 /** Vigila la consola en cada prueba: un error que nadie ve también es un fallo. */
 export function watchConsole(): void {
@@ -20,10 +20,14 @@ export const row = (page: Page, text: string) => page.getByRole('row').filter({ 
 export const unique = (prefix = 'E2E') =>
   `${prefix}-${Date.now()}${Math.floor(Math.random() * 1000)}`;
 
+/** Lo que responde Musa, con el tipo que la prueba espera. */
+export const json = async <T>(response: Promise<APIResponse | Response>): Promise<T> =>
+  (await (await response).json()) as T;
+
 export async function post<T>(request: APIRequestContext, url: string, data: object): Promise<T> {
   const response = await request.post(url, { data });
   expect(response.status(), await response.text()).toBe(201);
-  return response.json();
+  return (await response.json()) as T;
 }
 
 /** Retira desde la lista, con su confirmación. */

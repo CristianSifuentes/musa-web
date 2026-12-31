@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { noHorizontalScroll, post, retire, row, unique, watchConsole } from './support';
+import { json, noHorizontalScroll, post, retire, row, unique, watchConsole } from './support';
 
 const BRANCHES = '/api/organization/branches';
 const EMPLOYEES = '/api/organization/employees';
@@ -51,9 +51,9 @@ test('editar algo retirado no lo reactiva', async ({ page, request }) => {
   await page.getByLabel('Ciudad').fill('Piura');
   await page.getByRole('button', { name: 'Guardar sucursal' }).click();
   await expect(page.getByText(`${name}: guardado.`)).toBeVisible();
-  const all: { branchId: number; city: string; isActive: boolean }[] = await (
-    await request.get(BRANCHES)
-  ).json();
+  const all = await json<{ branchId: number; city: string; isActive: boolean }[]>(
+    request.get(BRANCHES),
+  );
   expect(all.find((b) => b.branchId === branch.branchId)).toMatchObject({
     city: 'Piura',
     isActive: false,

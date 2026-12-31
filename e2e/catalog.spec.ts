@@ -1,5 +1,5 @@
 import { APIRequestContext, expect, test } from '@playwright/test';
-import { noHorizontalScroll, post, retire, row, unique, watchConsole } from './support';
+import { json, noHorizontalScroll, post, retire, row, unique, watchConsole } from './support';
 
 const PRODUCTS = '/api/catalog/products';
 const CATEGORIES = '/api/catalog/categories';
@@ -62,7 +62,7 @@ test('producto: crear, editar, precio, stock, retirar y reactivar', async ({ pag
     (r) => r.url().endsWith(PRODUCTS) && r.request().method() === 'POST',
   );
   await page.getByRole('button', { name: 'Guardar producto' }).click();
-  const id: number = (await (await response).json()).productId;
+  const id = (await json<{ productId: number }>(response)).productId;
   created.push(id);
 
   await page.getByLabel('Buscar').fill(name);
@@ -126,7 +126,8 @@ test('un doble clic en ajustar stock ajusta una sola vez', async ({ page, reques
   await page.getByLabel('Motivo').fill('Entrada');
   await page.getByRole('button', { name: 'Ajustar stock' }).dblclick();
   await expect(page.getByText(`${product.name}: el stock queda en 6.`)).toBeVisible();
-  expect((await (await request.get(`${PRODUCTS}/${product.productId}`)).json()).stock).toBe(6);
+  const now = await json<{ stock: number }>(request.get(`${PRODUCTS}/${product.productId}`));
+  expect(now.stock).toBe(6);
 });
 
 test('un código repetido se explica, y un precio a medias avisa al salir', async ({
@@ -177,9 +178,7 @@ test('filtrar por categoría y ordenar por precio, con SQLDeep de solo lectura',
   page,
   request,
 }) => {
-  const all: { categoryId: number; isActive: boolean }[] = await (
-    await request.get(PRODUCTS)
-  ).json();
+  const all = await json<{ categoryId: number; isActive: boolean }[]>(request.get(PRODUCTS));
   await page.goto('/products?category=2&sort=-price');
   const expected = all.filter((p) => p.categoryId === 2).length;
   await expect(

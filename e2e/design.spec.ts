@@ -1,7 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { watchConsole } from './support';
+import { json, watchConsole } from './support';
 
 const ORDERS = '/api/sales/orders';
+interface Product {
+  productId: number;
+  productCode: string;
+}
+interface OrderPage {
+  items: { orderId: number }[];
+}
 const open: number[] = [];
 watchConsole();
 
@@ -24,8 +31,8 @@ test('lo último que se compró es la portada, y se lleva hasta pagado desde el 
   page,
   request,
 }) => {
-  const products = await (await request.get('/api/catalog/products')).json();
-  const piece = products.find((p: { productCode: string }) => p.productCode === 'ILUS-101');
+  const products = await json<Product[]>(request.get('/api/catalog/products'));
+  const piece = products.find((p) => p.productCode === 'ILUS-101')!;
   const response = await request.post(ORDERS, {
     headers: { 'Idempotency-Key': crypto.randomUUID() },
     data: {
@@ -35,13 +42,14 @@ test('lo último que se compró es la portada, y se lleva hasta pagado desde el 
     },
   });
   expect(response.status(), await response.text()).toBe(201);
-  const { orderId } = await response.json();
+  const { orderId } = (await response.json()) as { orderId: number };
   open.push(orderId);
   // La lista de pedidos la llena Reportes por eventos: tarda unos segundos.
   await expect
     .poll(
       async () =>
-        (await (await request.get(`${ORDERS}?status=Created&pageSize=1`)).json()).items[0].orderId,
+        (await json<OrderPage>(request.get(`${ORDERS}?status=Created&pageSize=1`))).items[0]
+          .orderId,
       { timeout: 20_000 },
     )
     .toBe(orderId);
@@ -104,9 +112,7 @@ test('el inicio solo enseña pedidos de la colección, y si Musa no responde lo 
   page,
   request,
 }) => {
-  const products: { productId: number; productCode: string }[] = await (
-    await request.get('/api/catalog/products?includeInactive=true')
-  ).json();
+  const products = await json<Product[]>(request.get('/api/catalog/products?includeInactive=true'));
   const asked: string[] = [];
   page.on('request', (r) => {
     if (r.url().includes(`${ORDERS}?`)) asked.push(r.url());

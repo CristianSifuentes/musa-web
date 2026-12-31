@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { post, retire, row, unique, watchConsole } from './support';
+import { json, post, retire, row, unique, watchConsole } from './support';
 
 const CUSTOMERS = '/api/customers/customers';
 const TYPES = '/api/customers/customer-types';
@@ -65,7 +65,7 @@ test('los filtros y las páginas de clientes coinciden con lo que cuenta Musa', 
   request,
 }) => {
   const total = async (query: string): Promise<number> =>
-    (await (await request.get(`${CUSTOMERS}?${query}`)).json()).total;
+    (await json<{ total: number }>(request.get(`${CUSTOMERS}?${query}`))).total;
   await page.goto('/customers');
   await expect(page.getByText(`${await total('isActive=true')} clientes`)).toBeVisible();
   await expect(page.getByRole('row')).toHaveCount(21); // 20 y el encabezado

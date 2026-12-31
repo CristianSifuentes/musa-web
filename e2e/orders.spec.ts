@@ -1,8 +1,12 @@
 import { APIRequestContext, expect, Page, test } from '@playwright/test';
-import { noHorizontalScroll, post, row, unique, watchConsole } from './support';
+import { json, noHorizontalScroll, post, row, unique, watchConsole } from './support';
 
 const PRODUCTS = '/api/catalog/products';
 const ORDERS = '/api/sales/orders';
+interface OrderPage {
+  items: { orderId: number }[];
+  total: number;
+}
 const created: number[] = [];
 const open: number[] = [];
 watchConsole();
@@ -40,7 +44,7 @@ async function newProduct(request: APIRequestContext, stock = 5, price = 12.5) {
 }
 
 const stockOf = async (request: APIRequestContext, id: number): Promise<number> =>
-  (await (await request.get(`${PRODUCTS}/${id}`)).json()).stock;
+  (await json<{ stock: number }>(request.get(`${PRODUCTS}/${id}`))).stock;
 
 async function newOrder(request: APIRequestContext, productId: number) {
   const response = await request.post(ORDERS, {
@@ -52,7 +56,7 @@ async function newOrder(request: APIRequestContext, productId: number) {
     },
   });
   expect(response.status(), await response.text()).toBe(201);
-  const order: { orderId: number } = await response.json();
+  const order = (await response.json()) as { orderId: number };
   open.push(order.orderId);
   return order.orderId;
 }
@@ -116,7 +120,8 @@ test('pedido en línea: crear, pagar, despachar y completar', async ({ page, req
   await page.getByRole('button', { name: 'Marcar como completado' }).click();
   await confirmDialog(page, 'Marcar como completado');
   await expect(page.getByText('Este pedido ya terminó')).toBeVisible();
-  expect((await (await request.get(`${ORDERS}/${id}`)).json()).status).toBe('Completed');
+  const finished = await json<{ status: string }>(request.get(`${ORDERS}/${id}`));
+  expect(finished.status).toBe('Completed');
 });
 
 test('pedido de mostrador: sucursal y empleado, sin dirección; al cancelar vuelve el stock', async ({
@@ -175,7 +180,7 @@ test('W1 · si se corta la red después de crearlo, reintentar devuelve el mismo
   await page.route(`**${ORDERS}`, async (route) => {
     keys.push(route.request().headers()['idempotency-key']);
     if (keys.length > 1) return route.continue();
-    lostId = (await (await route.fetch()).json()).orderId; // Musa lo crea…
+    lostId = (await json<{ orderId: number }>(route.fetch())).orderId; // Musa lo crea…
     return route.abort('connectionreset'); // …y la respuesta se pierde
   });
   await fillOnline(page, product.name);
@@ -226,7 +231,7 @@ test('la lista filtra, pagina y cuenta lo mismo que Musa', async ({ page, reques
   await expect
     .poll(
       async () =>
-        (await (await request.get(`${ORDERS}?status=Cancelled&pageSize=1`)).json()).items[0]
+        (await json<OrderPage>(request.get(`${ORDERS}?status=Cancelled&pageSize=1`))).items[0]
           .orderId,
       { timeout: 20_000 },
     )
@@ -236,7 +241,7 @@ test('la lista filtra, pagina y cuenta lo mismo que Musa', async ({ page, reques
   await expect(page).toHaveURL(/status=Cancelled/);
   await expect(row(page, String(id))).toContainText('Cancelado');
   await expect(row(page, String(id))).toContainText('Martín García'); // el nombre, no el id
-  const { total } = await (await request.get(`${ORDERS}?status=Cancelled&pageSize=1`)).json();
+  const { total } = await json<OrderPage>(request.get(`${ORDERS}?status=Cancelled&pageSize=1`));
   await expect(page.getByText(`${total.toLocaleString('es-MX')} pedidos`)).toBeVisible();
   await page.getByRole('button', { name: 'Siguiente' }).click();
   await expect(page.getByText(/Página 2 de/)).toBeVisible();
@@ -250,7 +255,7 @@ test('los productos de SQLDeep no se venden desde aquí, y su historial se expli
   page,
   request,
 }) => {
-  const original = await (await request.get(`${PRODUCTS}/1`)).json();
+  const original = await json<{ name: string }>(request.get(`${PRODUCTS}/1`));
   await page.goto('/orders/new');
   await page.getByLabel('Buscar producto').fill(original.name);
   await expect(page.locator('#product option', { hasText: original.name })).toHaveCount(0);

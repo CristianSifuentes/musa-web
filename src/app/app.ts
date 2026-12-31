@@ -1,28 +1,18 @@
 import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, pairwise } from 'rxjs';
-import { isLocal, shopUrl } from './core/config';
-import { SECTIONS } from './core/navigation';
-import { ConfirmDialog } from './core/ui/confirm';
-import { ThemeService } from './core/ui/theme';
-import { Toasts } from './core/ui/toasts';
+import { ConfirmDialog } from './core/layout/confirm-dialog';
+import { Header } from './core/layout/header';
+import { Toasts } from './core/layout/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ConfirmDialog, Toasts],
+  imports: [RouterOutlet, Header, ConfirmDialog, Toasts],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
-  protected readonly theme = inject(ThemeService);
-  /** Fuera de la Mac, solo entra quien tiene el código, y los datos son de prueba (D35 de Musa). */
-  protected readonly environment = isLocal(location.hostname)
-    ? 'Entorno local, sin autenticación'
-    : 'Demostración con datos ficticios: no escribas datos personales reales';
-  protected readonly shop = shopUrl(location);
-  protected readonly links = SECTIONS.flatMap((section) => [...section.links]);
-  private readonly nav = viewChild.required<ElementRef<HTMLElement>>('nav');
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {
@@ -36,13 +26,7 @@ export class App {
         takeUntilDestroyed(),
       )
       .subscribe(() =>
-        setTimeout(() => {
-          this.main().nativeElement.querySelector<HTMLElement>('h1')?.focus();
-          // En pantallas estrechas el menú se desplaza: que se vea dónde estás.
-          this.nav()
-            .nativeElement.querySelector('[aria-current]')
-            ?.scrollIntoView({ block: 'nearest', inline: 'center' });
-        }),
+        setTimeout(() => this.main().nativeElement.querySelector<HTMLElement>('h1')?.focus()),
       );
   }
 

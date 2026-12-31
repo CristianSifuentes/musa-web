@@ -2,16 +2,27 @@
 //   npm run shop:sync    vuelve a copiar desde ../musa-online
 //   npm run shop:check   sale con 1 si la copia se editó a mano o si la tienda ya cambió
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 const SHOP = process.env.MUSA_ONLINE ?? '../musa-online';
 const STYLES = 'src/styles/shop.css';
 const PIECES = 'public/pieces';
 const MANIFEST = 'src/styles/shop.sha256.json';
-const CODES = 'src/app/core/photo-codes.ts';
+const CODES = 'src/app/core/utils/photo-codes.ts';
 
-const photosIn = (folder) => readdirSync(folder).filter((f) => f.endsWith('.webp')).sort();
+const photosIn = (folder) =>
+  readdirSync(folder)
+    .filter((f) => f.endsWith('.webp'))
+    .sort();
 const hash = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
 const hashes = (styles, pieces) => ({
   styles: hash(styles),

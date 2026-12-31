@@ -1,10 +1,11 @@
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import localeEsMx from '@angular/common/locales/es-MX';
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
-import { retryReads } from './core/http/retry-reads';
+import { retryReads } from './core/interceptors/retry-reads';
+
+import localeEsMx from '@angular/common/locales/es-MX';
 
 registerLocaleData(localeEsMx);
 

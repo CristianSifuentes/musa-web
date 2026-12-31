@@ -1,6 +1,3 @@
-nav ul {
-  justify-content: safe center; /* centrado si cabe; si no, empieza por la izquierda y se desplaza */
-}
 main {
   min-height: 60vh;
 }

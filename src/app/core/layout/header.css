@@ -1,0 +1,6 @@
+:host {
+  display: contents; /* sin caja propia: si la tuviera, la cabecera fija se iría con ella */
+}
+nav ul {
+  justify-content: safe center; /* centrado si cabe; si no, empieza por la izquierda y se desplaza */
+}

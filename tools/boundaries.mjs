@@ -12,33 +12,39 @@ const files = readdirSync(root, { recursive: true })
 
 const layerOf = (file) => file.split('/')[0];
 const featureOf = (file) => file.split('/')[1];
-/** Lo que cada capa puede importar, además de a sí misma. */
-const ALLOWED = {
-  features: ['api', 'shared', 'core'],
-  api: ['shared', 'core'],
-  shared: ['core'],
-  core: [],
-};
+/** Lo que cada capa puede importar, además de a sí misma (D48 de Musa). */
+const ALLOWED = { features: ['core', 'shared'], core: ['shared'], shared: [] };
+const LAYERS = [...Object.keys(ALLOWED), 'app.ts', 'app.html', 'app.config.ts', 'app.routes.ts'];
 
 const problems = [];
 for (const file of files) {
   const code = readFileSync(join(root, file), 'utf8');
   const layer = layerOf(file);
-  for (const [, target] of code.matchAll(/(?:from|import\()\s*'(\.[^']+)'/g)) {
+  if (!LAYERS.includes(layer)) problems.push(`${file}: va en core, shared o features`);
+  for (const [, type, target] of code.matchAll(
+    /(?:import (type )?[^;]*? from|import\()\s*'(\.[^']+)'/g,
+  )) {
     const to = relative(root, resolve(root, dirname(file), target)).replaceAll('\\', '/');
     if (layer === 'features' && layerOf(to) === 'features' && featureOf(to) !== featureOf(file))
-      problems.push(`${file}: una feature importa a otra (${to})`);
-    else if (ALLOWED[layer] && layerOf(to) !== layer && !ALLOWED[layer].includes(layerOf(to)))
-      problems.push(`${file}: ${layer} no puede importar ${to}`);
+      problems.push(`${file}: una funcionalidad importa a otra (${to})`);
+    else if (ALLOWED[layer] && layerOf(to) !== layer && !ALLOWED[layer].includes(layerOf(to))) {
+      // shared puede conocer la forma de un dato, no quién lo trae.
+      if (!(layer === 'shared' && type && to.startsWith('core/models/')))
+        problems.push(`${file}: ${layer} no puede importar ${to}`);
+    }
   }
+  if (file === 'app.routes.ts' && /loadComponent|component:/.test(code))
+    problems.push(`${file}: las pantallas van en las rutas de su funcionalidad (loadChildren)`);
   if (/https?:\/\/|order-ms|product-ms|catalog\/reservations/.test(code))
     problems.push(`${file}: solo se habla con el gateway, por rutas relativas y vigentes`);
   if (/api-?key/i.test(code)) problems.push(`${file}: una clave no puede ir en el navegador`);
   if (/(:|<|as)\s*any\b/.test(code)) problems.push(`${file}: usa «any»`);
   if (file.endsWith('.ts') && /^\s*(template|styles):/m.test(code))
-    problems.push(`${file}: el HTML y los estilos van en su propio archivo (templateUrl, styleUrl)`);
-  if (layer === 'features' && /\bHttpClient\b/.test(code))
-    problems.push(`${file}: las escrituras van en src/app/api, no en una pantalla`);
+    problems.push(
+      `${file}: el HTML y los estilos van en su propio archivo (templateUrl, styleUrl)`,
+    );
+  if (/\bHttpClient\b/.test(code) && !/(^|\/)services\//.test(file))
+    problems.push(`${file}: las escrituras van en un servicio`);
 }
 
 if (problems.length) {

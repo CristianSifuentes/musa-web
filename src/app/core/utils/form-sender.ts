@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { FieldTree, submit } from '@angular/forms/signals';
+import { FieldTree, ReadonlyFieldTree, submit } from '@angular/forms/signals';
 import { AnyField, Refusals } from '../../shared/utils/refusals';
 import { ApiError, toApiError } from './api-error';
 
@@ -18,7 +18,11 @@ export class FormSender {
     const tree = form as AnyField;
     tree().markAsTouched();
     if (tree().valid()) return true;
-    tree().errorSummary()[0].fieldTree().focusBoundControl();
+    focusFirst(
+      tree()
+        .errorSummary()
+        .map((error) => error.fieldTree),
+    );
     return false;
   }
 
@@ -38,7 +42,20 @@ export class FormSender {
         result = { ok: false, error, orphans: this.refusals.set(tree, error.fields) };
       }
     });
-    if (!result.ok) this.refusals.firstOf(tree)?.().focusBoundControl();
+    if (!result.ok) focusFirst(this.refusals.fieldsOf(tree));
     return result;
   }
+}
+
+/** Lleva el foco al que está antes en la pantalla: Angular los da en otro orden cuando unos aparecen y desaparecen. */
+function focusFirst(fields: readonly ReadonlyFieldTree<unknown>[]): void {
+  const elements = fields.flatMap((field) =>
+    field()
+      .formFieldBindings()
+      .map((binding) => binding.element),
+  );
+  const [first] = elements.sort((a, b) =>
+    a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+  );
+  first?.focus();
 }

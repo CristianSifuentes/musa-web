@@ -23,8 +23,8 @@ export class Refusals {
     return refusal && refusal.value === field().value() ? refusal.message : null;
   }
 
-  firstOf(form: AnyField): AnyField | undefined {
-    return this.all().find((r) => r.form === form)?.field;
+  fieldsOf(form: AnyField): AnyField[] {
+    return this.all().flatMap((r) => (r.form === form ? [r.field] : []));
   }
 
   clear(form: AnyField): void {

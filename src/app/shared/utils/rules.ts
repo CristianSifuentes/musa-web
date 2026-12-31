@@ -4,17 +4,18 @@ import { min, SchemaPath, validate } from '@angular/forms/signals';
  * Las reglas de los formularios, con su mensaje. Se usan dentro de `form(modelo, (p) => { notBlank(p.name); … })`; si un
  * campo incumple varias, se enseña la primera que se escribió.
  */
-const REQUIRED = { kind: 'required', message: 'Este campo es obligatorio.' };
+/** Uno nuevo cada vez: Angular anota en él su campo, y compartido entre varios apuntarían todos al último. */
+const missing = () => ({ kind: 'required', message: 'Este campo es obligatorio.' });
 type TextPath = SchemaPath<string>;
 type NumberPath = SchemaPath<number | null>;
 
 /** Un texto de solo espacios está vacío; una lista sin elegir vale ''. */
 export function notBlank(path: TextPath): void {
-  validate(path, ({ value }) => (value().trim() ? undefined : REQUIRED));
+  validate(path, ({ value }) => (value().trim() ? undefined : missing()));
 }
 
 export function notEmpty(path: NumberPath): void {
-  validate(path, ({ value }) => (value() === null ? REQUIRED : undefined));
+  validate(path, ({ value }) => (value() === null ? missing() : undefined));
 }
 
 /** No se usa `maxLength` de Angular: pone el límite en el campo, y al pegar un texto largo se cortaría sin avisar. */

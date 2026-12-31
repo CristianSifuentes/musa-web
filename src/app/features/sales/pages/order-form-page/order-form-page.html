@@ -8,7 +8,7 @@
 } @else if (!ready()) {
   <p class="text-muted" role="status">Cargando…</p>
 } @else {
-  <form class="order" [formGroup]="form" (ngSubmit)="save()">
+  <form class="order" novalidate (submit)="save($event)">
     <div class="parts">
       <fieldset class="form">
         <legend>
@@ -16,26 +16,21 @@
         </legend>
         <div class="choices">
           <label
-            ><input type="radio" formControlName="channel" value="online" /> En línea, con
+            ><input type="radio" [formField]="form.channel" value="online" /> En línea, con
             envío</label
           >
           <label
-            ><input type="radio" formControlName="channel" value="counter" /> De mostrador, en una
+            ><input type="radio" [formField]="form.channel" value="counter" /> De mostrador, en una
             sucursal</label
           >
         </div>
         @if (counter()) {
           <div class="pair">
-            <app-field for="branch" label="Sucursal" [control]="form.controls.branchId">
-              <select
-                appInput
-                id="branch"
-                formControlName="branchId"
-                (change)="form.controls.employeeId.setValue(0)"
-              >
-                <option [ngValue]="0" disabled>Elige una sucursal</option>
+            <app-field for="branch" label="Sucursal" [field]="form.branchId">
+              <select appInput id="branch" [formField]="form.branchId" (change)="changedBranch()">
+                <option value="" disabled>Elige una sucursal</option>
                 @for (option of branchOptions(); track option.id) {
-                  <option [ngValue]="option.id">{{ option.label }}</option>
+                  <option [value]="option.id">{{ option.label }}</option>
                 }
               </select>
             </app-field>
@@ -43,12 +38,12 @@
               for="employee"
               label="Empleado"
               [hint]="employeeHint()"
-              [control]="form.controls.employeeId"
+              [field]="form.employeeId"
             >
-              <select appInput id="employee" formControlName="employeeId">
-                <option [ngValue]="0" disabled>Elige un empleado</option>
+              <select appInput id="employee" [formField]="form.employeeId">
+                <option value="" disabled>Elige un empleado</option>
                 @for (option of employeeOptions(); track option.id) {
-                  <option [ngValue]="option.id">{{ option.label }}</option>
+                  <option [value]="option.id">{{ option.label }}</option>
                 }
               </select>
             </app-field>
@@ -73,12 +68,12 @@
             for="customer"
             label="Cliente"
             [hint]="customerHint()"
-            [control]="form.controls.customerId"
+            [field]="form.customerId"
           >
-            <select appInput id="customer" formControlName="customerId">
-              <option [ngValue]="0" disabled>Elige un cliente</option>
+            <select appInput id="customer" [formField]="form.customerId">
+              <option value="" disabled>Elige un cliente</option>
               @for (customer of customerOptions(); track customer.customerId) {
-                <option [ngValue]="customer.customerId">
+                <option [value]="customer.customerId">
                   {{ customer.firstName }} {{ customer.lastName }} · {{ customer.email }}
                 </option>
               }
@@ -118,7 +113,7 @@
         @if (linesMissing()) {
           <p class="text-error" role="alert">Añade al menos un producto.</p>
         }
-        @for (line of lines.controls; track line; let i = $index) {
+        @for (line of form.lines; track line; let i = $index) {
           @let product = productOf(line);
           <div class="line" role="group" [attr.aria-label]="product.name">
             <div class="piece">
@@ -133,15 +128,14 @@
               [for]="'quantity-' + product.productId"
               label="Cantidad"
               [hint]="stockHint(line, product)"
-              [control]="line.controls.quantity"
+              [field]="line.quantity"
             >
               <input
                 appInput
                 [id]="'quantity-' + product.productId"
                 type="number"
-                min="1"
                 step="1"
-                [formControl]="line.controls.quantity"
+                [formField]="line.quantity"
               />
             </app-field>
             <button
@@ -156,35 +150,24 @@
         }
       </fieldset>
 
-      <fieldset class="form" formGroupName="delivery">
+      <fieldset class="form">
         <legend>
           <span class="label-caps text-muted" aria-hidden="true">4</span>
           {{ counter() ? 'Envío (opcional)' : 'Envío' }}
         </legend>
         @if (counter()) {
-          <label
-            ><input type="checkbox" [formControl]="form.controls.ship" /> Enviarlo a una
-            dirección</label
-          >
+          <label><input type="checkbox" [formField]="form.ship" /> Enviarlo a una dirección</label>
         }
         @if (shipping()) {
-          <app-field
-            for="street"
-            label="Calle y número"
-            [control]="form.controls.delivery.controls.street"
-          >
-            <input appInput id="street" formControlName="street" autocomplete="off" />
+          <app-field for="street" label="Calle y número" [field]="form.delivery.street">
+            <input appInput id="street" [formField]="form.delivery.street" autocomplete="off" />
           </app-field>
           <div class="pair">
-            <app-field for="city" label="Ciudad" [control]="form.controls.delivery.controls.city">
-              <input appInput id="city" formControlName="city" autocomplete="off" />
+            <app-field for="city" label="Ciudad" [field]="form.delivery.city">
+              <input appInput id="city" [formField]="form.delivery.city" autocomplete="off" />
             </app-field>
-            <app-field
-              for="country"
-              label="País"
-              [control]="form.controls.delivery.controls.country"
-            >
-              <input appInput id="country" formControlName="country" autocomplete="off" />
+            <app-field for="country" label="País" [field]="form.delivery.country">
+              <input appInput id="country" [formField]="form.delivery.country" autocomplete="off" />
             </app-field>
           </div>
         }
@@ -192,11 +175,11 @@
     </div>
     <fieldset class="panel form review">
       <legend>Revisar</legend>
-      @if (lines.length) {
+      @if (form.lines.length) {
         <ul>
-          @for (line of lines.controls; track line) {
+          @for (line of form.lines; track line) {
             @let product = productOf(line);
-            @let quantity = line.controls.quantity.value ?? 0;
+            @let quantity = line.quantity().value() ?? 0;
             <li>
               <span>{{ integer(quantity) }} × {{ product.name }}</span>
               <span>{{ money(quantity * product.price) }}</span>
@@ -208,9 +191,9 @@
         for="notes"
         label="Notas"
         hint="Opcional. No escribas números de tarjeta: Musa los elimina."
-        [control]="form.controls.notes"
+        [field]="form.notes"
       >
-        <textarea appInput id="notes" rows="2" formControlName="notes"></textarea>
+        <textarea appInput id="notes" rows="2" [formField]="form.notes"></textarea>
       </app-field>
       <p>
         Total estimado: <strong>{{ money(estimate()) }}</strong> <br /><span class="text-muted"

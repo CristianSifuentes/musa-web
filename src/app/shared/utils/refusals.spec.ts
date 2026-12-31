@@ -23,7 +23,7 @@ describe('Refusals', () => {
     ).toEqual(['Una lista no tiene dónde.', 'Sin campo.']);
     expect(refusals.messageOf(tree.name)).toBe('Muy largo.');
     expect(refusals.messageOf(tree.delivery.city)).toBe('No existe.');
-    expect(refusals.firstOf(root)).toBe(tree.name);
+    expect(refusals.fieldsOf(root)).toEqual([tree.name, tree.delivery.city]);
   });
 
   it('desaparece al corregir el campo, y nunca impide volver a enviar', () => {

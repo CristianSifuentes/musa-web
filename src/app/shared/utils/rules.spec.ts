@@ -84,4 +84,18 @@ describe('reglas', () => {
         rules.maxChars(p, 2);
       }, '    '),
     ).toBe('Este campo es obligatorio.'));
+
+  it('cada error apunta a su campo', () => {
+    const tree = TestBed.runInInjectionContext(() =>
+      form(signal({ a: '', b: '' }), (p) => {
+        rules.notBlank(p.a);
+        rules.notBlank(p.b);
+      }),
+    );
+    expect(
+      tree()
+        .errorSummary()
+        .map((e) => e.fieldTree),
+    ).toEqual([tree.a, tree.b]);
+  });
 });

@@ -1,35 +1,54 @@
-import { Component, computed, effect, inject, untracked } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, computed, inject } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 import { FormActions } from '../../../../core/master/form-actions/form-actions';
 import { FormShell } from '../../../../core/master/form-shell/form-shell';
-import { MasterFormPage } from '../../../../core/master/master-form';
+import { MasterSignalForm } from '../../../../core/master/master-signal-form';
 import { BranchesApi } from '../../../../core/services/branches-api';
 import { CountriesApi } from '../../../../core/services/countries-api';
-import { Field, InputA11y } from '../../../../shared/components/field/field';
+import { SignalField, SignalInput } from '../../../../shared/components/signal-field/signal-field';
+import { editable } from '../../../../shared/utils/editable';
 import { activeOptions } from '../../../../shared/utils/options';
-import { chosen, notBlank } from '../../../../shared/utils/validators';
+import { maxChars, notBlank } from '../../../../shared/utils/rules';
 import { BRANCH } from '../../models/nouns';
+
+interface BranchModel {
+  name: string;
+  /** El id, como texto: una lista desplegable solo da texto. Se convierte al enviar. */
+  countryId: string;
+  city: string;
+  address: string;
+}
 
 @Component({
   selector: 'app-branch-form-page',
-  imports: [ReactiveFormsModule, Field, InputA11y, FormShell, FormActions],
+  imports: [FormField, SignalField, SignalInput, FormShell, FormActions],
   templateUrl: './branch-form-page.html',
 })
-export class BranchFormPage extends MasterFormPage {
+export class BranchFormPage extends MasterSignalForm<BranchModel> {
   private readonly api = inject(BranchesApi);
   private readonly countries = inject(CountriesApi);
   protected readonly noun = BRANCH;
   protected readonly path = '/branches';
 
-  protected readonly form = inject(NonNullableFormBuilder).group({
-    name: ['', [notBlank, Validators.maxLength(100)]],
-    countryId: [0, chosen],
-    city: ['', [notBlank, Validators.maxLength(60)]],
-    address: ['', [notBlank, Validators.maxLength(200)]],
-  });
-
   private readonly rows = computed(() => (this.api.all.hasValue() ? this.api.all.value() : []));
   protected readonly row = computed(() => this.rows().find((r) => r.branchId === this.editing()));
+
+  private readonly model = editable(this.row, (row): BranchModel => ({
+    name: row?.name ?? '',
+    countryId: row ? String(row.countryId) : '',
+    city: row?.city ?? '',
+    address: row?.address ?? '',
+  }));
+  protected readonly form = form(this.model, (p) => {
+    notBlank(p.name);
+    maxChars(p.name, 100);
+    notBlank(p.countryId);
+    notBlank(p.city);
+    maxChars(p.city, 60);
+    notBlank(p.address);
+    maxChars(p.address, 200);
+  });
+
   protected readonly error = computed(() => this.api.all.error() ?? this.countries.all.error());
   protected readonly ready = computed(
     () => this.api.all.hasValue() && this.countries.all.hasValue(),
@@ -56,15 +75,15 @@ export class BranchFormPage extends MasterFormPage {
   constructor() {
     super();
     this.countries.all.reload();
-    effect(() => {
-      const row = this.row();
-      // Si los datos se recargan mientras alguien escribe, no se pisa lo que lleva escrito.
-      if (row && untracked(() => !this.form.dirty)) this.form.reset(row);
-    });
   }
 
   protected async send(id: number | null): Promise<string> {
-    const input = { ...this.form.getRawValue(), isActive: this.row()?.isActive ?? true };
+    const value = this.model();
+    const input = {
+      ...value,
+      countryId: Number(value.countryId),
+      isActive: this.row()?.isActive ?? true,
+    };
     return (await (id === null ? this.api.create(input) : this.api.update(id, input))).name;
   }
 }

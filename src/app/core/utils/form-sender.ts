@@ -13,15 +13,20 @@ export type Sent<T> = { ok: true; value: T } | { ok: false; error?: ApiError; or
 export class FormSender {
   private readonly refusals = inject(Refusals);
 
+  /** ¿Se puede enviar? Si no, señala lo que falta y lleva el foco al primer campo mal escrito. */
+  ready<M>(form: FieldTree<M>): boolean {
+    const tree = form as AnyField;
+    tree().markAsTouched();
+    if (tree().valid()) return true;
+    tree().errorSummary()[0].fieldTree().focusBoundControl();
+    return false;
+  }
+
   async send<M, T>(form: FieldTree<M>, action: () => Promise<T>): Promise<Sent<T>> {
     const tree = form as AnyField;
     if (tree().submitting()) return { ok: false, orphans: [] };
     this.refusals.clear(tree);
-    tree().markAsTouched();
-    if (tree().invalid()) {
-      tree().errorSummary()[0].fieldTree().focusBoundControl();
-      return { ok: false, orphans: [] };
-    }
+    if (!this.ready(form)) return { ok: false, orphans: [] };
 
     let result: Sent<T> = { ok: false, orphans: [] };
     await submit(form, async () => {

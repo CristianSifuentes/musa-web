@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { HasUnsavedChanges } from '../../../../core/guards/unsaved-changes';
 import { Order, ORDERS_URL } from '../../../../core/models/order';
@@ -11,13 +11,14 @@ import { EmployeesApi } from '../../../../core/services/employees-api';
 import { ProductsApi } from '../../../../core/services/products-api';
 import { ToastService } from '../../../../core/services/toasts';
 import { toApiError } from '../../../../core/utils/api-error';
+import { FormSender } from '../../../../core/utils/form-sender';
 import { thumbOf } from '../../../../core/utils/photos';
-import { Field, InputA11y } from '../../../../shared/components/field/field';
+import { SignalField, SignalInput } from '../../../../shared/components/signal-field/signal-field';
 import { StatusMark } from '../../../../shared/components/status-mark/status-mark';
 import { Thumb } from '../../../../shared/components/thumb/thumb';
 import { formatInteger, formatMoment, formatMoney } from '../../../../shared/utils/format';
 import { nameLookup } from '../../../../shared/utils/options';
-import { notBlank } from '../../../../shared/utils/validators';
+import { maxChars, notBlank } from '../../../../shared/utils/rules';
 import {
   actionsFor,
   OrderAction,
@@ -29,7 +30,7 @@ import { OrdersApi } from '../../services/orders-api';
 
 @Component({
   selector: 'app-order-page',
-  imports: [ReactiveFormsModule, RouterLink, Field, InputA11y, StatusMark, Thumb],
+  imports: [FormField, RouterLink, SignalField, SignalInput, StatusMark, Thumb],
   templateUrl: './order-page.html',
   styleUrl: './order-page.css',
 })
@@ -40,6 +41,7 @@ export class OrderPage implements HasUnsavedChanges {
   private readonly employees = inject(EmployeesApi);
   private readonly confirm = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
+  private readonly sender = inject(FormSender);
   protected readonly customers = inject(CustomerNames);
 
   readonly id = input.required<string>();
@@ -58,15 +60,13 @@ export class OrderPage implements HasUnsavedChanges {
 
   protected readonly busy = signal(false);
   protected readonly problem = signal('');
-  protected readonly dispatchForm = new FormGroup({
-    trackingNumber: new FormControl('', {
-      nonNullable: true,
-      validators: [notBlank, Validators.maxLength(50)],
-    }),
+  private readonly tracking = signal({ trackingNumber: '' });
+  protected readonly dispatchForm = form(this.tracking, (p) => {
+    notBlank(p.trackingNumber);
+    maxChars(p.trackingNumber, 50);
   });
-  protected readonly cancelForm = new FormGroup({
-    reason: new FormControl('', { nonNullable: true, validators: Validators.maxLength(500) }),
-  });
+  private readonly cancellation = signal({ reason: '' });
+  protected readonly cancelForm = form(this.cancellation, (p) => maxChars(p.reason, 500));
 
   protected readonly money = formatMoney;
   protected readonly integer = formatInteger;
@@ -118,8 +118,8 @@ export class OrderPage implements HasUnsavedChanges {
 
   hasUnsavedChanges(): boolean {
     return (
-      (this.can('dispatch') && this.dispatchForm.dirty) ||
-      (this.can('cancel') && this.cancelForm.dirty)
+      (this.can('dispatch') && this.dispatchForm().dirty()) ||
+      (this.can('cancel') && this.cancelForm().dirty())
     );
   }
 
@@ -135,10 +135,10 @@ export class OrderPage implements HasUnsavedChanges {
     });
   }
 
-  protected dispatch(order: Order): Promise<void> {
-    this.dispatchForm.markAllAsTouched();
-    if (this.dispatchForm.invalid) return Promise.resolve();
-    const tracking = this.dispatchForm.getRawValue().trackingNumber.trim();
+  protected dispatch(event: Event, order: Order): Promise<void> {
+    event.preventDefault(); // el envío es de la aplicación, no del navegador
+    if (!this.sender.ready(this.dispatchForm)) return Promise.resolve();
+    const tracking = this.tracking().trackingNumber.trim();
     return this.change('despachado', () => this.api.dispatch(order.orderId, tracking), {
       title: `¿Despachar el pedido ${order.orderId}?`,
       body: `Saldrá con la guía ${tracking}. Después ya no se puede cancelar.`,
@@ -154,10 +154,10 @@ export class OrderPage implements HasUnsavedChanges {
     });
   }
 
-  protected cancel(order: Order): Promise<void> {
-    this.cancelForm.markAllAsTouched();
-    if (this.cancelForm.invalid) return Promise.resolve();
-    const reason = this.cancelForm.getRawValue().reason.trim() || null;
+  protected cancel(event: Event, order: Order): Promise<void> {
+    event.preventDefault();
+    if (!this.sender.ready(this.cancelForm)) return Promise.resolve();
+    const reason = this.cancellation().reason.trim() || null;
     return this.change('cancelado', () => this.api.cancel(order.orderId, reason), {
       title: `¿Cancelar el pedido ${order.orderId}?`,
       body: 'No se puede deshacer. El stock vuelve a estar disponible en unos segundos.',
@@ -178,8 +178,8 @@ export class OrderPage implements HasUnsavedChanges {
     try {
       const order = await send();
       this.resource.set(order);
-      this.dispatchForm.reset();
-      this.cancelForm.reset();
+      this.dispatchForm().reset({ trackingNumber: '' });
+      this.cancelForm().reset({ reason: '' });
       this.toasts.success(`Pedido ${order.orderId}: ${done}.`);
     } catch (error) {
       this.problem.set(toApiError(error).message);

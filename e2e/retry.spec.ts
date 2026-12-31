@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { retire, unique, watchConsole } from './support';
+import { json, retire, unique, watchConsole } from './support';
 
 watchConsole();
 
@@ -46,4 +46,57 @@ test('un maestro se reintenta sin editar nada, tras una caída y tras un rechazo
   expect(sent).toBe(3);
   await page.getByRole('searchbox').fill(branch);
   await retire(page, branch);
+});
+
+test('despachar se reintenta sin escribir otra vez la guía, y cancelar también', async ({
+  page,
+  request,
+}) => {
+  const products = await json<{ productId: number; productCode: string }[]>(
+    request.get('/api/catalog/products'),
+  );
+  const piece = products.find((p) => p.productCode === 'ILUS-101')!;
+  const { orderId } = await json<{ orderId: number }>(
+    request.post('/api/sales/orders', {
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
+      data: {
+        customerId: 1,
+        delivery: { street: 'Av. Arte 1', city: 'Lima', country: 'Perú' },
+        lines: [{ productId: piece.productId, quantity: 1 }],
+      },
+    }),
+  );
+  await request.post(`/api/sales/orders/${orderId}/pay`);
+
+  // Musa cae una vez en cada acción. Despachar nunca llega: así el pedido se puede cancelar y la unidad vuelve.
+  let dispatched = 0;
+  await page.route(`**/orders/${orderId}/dispatch`, (route) => {
+    dispatched++;
+    return route.fulfill({ status: 503 });
+  });
+  let cancelled = 0;
+  await page.route(`**/orders/${orderId}/cancel`, (route) =>
+    ++cancelled === 1 ? route.fulfill({ status: 503 }) : route.continue(),
+  );
+
+  await page.goto(`/orders/${orderId}`);
+  const confirm = page.getByRole('dialog');
+  await page.getByLabel('Número de guía').fill('GUIA-REINTENTO');
+  for (const times of [1, 2]) {
+    await page.getByRole('button', { name: 'Despachar' }).click();
+    await expect(confirm).toContainText('GUIA-REINTENTO');
+    await confirm.getByRole('button', { name: 'Despachar' }).click();
+    await expect(page.getByRole('alert')).toContainText('Musa no responde');
+    expect(dispatched).toBe(times);
+  }
+  await page.getByLabel('Motivo de la cancelación').fill('Prueba E2E');
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'Cancelar pedido' }).click();
+    await confirm.getByRole('button', { name: 'Cancelar pedido', exact: true }).click();
+    await expect(confirm).toBeHidden();
+    if (i === 0) await expect(page.getByRole('alert')).toContainText('Musa no responde');
+  }
+  await expect(page.getByText('Este pedido ya terminó')).toBeVisible();
+  await expect(page.getByText('Prueba E2E')).toBeVisible();
+  expect(cancelled).toBe(2);
 });

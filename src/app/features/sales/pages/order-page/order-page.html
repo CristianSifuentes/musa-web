@@ -132,13 +132,14 @@
         </button>
       }
       @if (can('dispatch')) {
-        <form class="form" [formGroup]="dispatchForm" (ngSubmit)="dispatch(order)">
-          <app-field
-            for="tracking"
-            label="Número de guía"
-            [control]="dispatchForm.controls.trackingNumber"
-          >
-            <input appInput id="tracking" formControlName="trackingNumber" autocomplete="off" />
+        <form class="form" novalidate (submit)="dispatch($event, order)">
+          <app-field for="tracking" label="Número de guía" [field]="dispatchForm.trackingNumber">
+            <input
+              appInput
+              id="tracking"
+              [formField]="dispatchForm.trackingNumber"
+              autocomplete="off"
+            />
           </app-field>
           <div>
             <button type="submit" class="btn btn-primary" [disabled]="busy()">Despachar</button>
@@ -151,14 +152,14 @@
         </button>
       }
       @if (can('cancel')) {
-        <form class="form" [formGroup]="cancelForm" (ngSubmit)="cancel(order)">
+        <form class="form" novalidate (submit)="cancel($event, order)">
           <app-field
             for="reason"
             label="Motivo de la cancelación"
             hint="Opcional"
-            [control]="cancelForm.controls.reason"
+            [field]="cancelForm.reason"
           >
-            <input appInput id="reason" formControlName="reason" autocomplete="off" />
+            <input appInput id="reason" [formField]="cancelForm.reason" autocomplete="off" />
           </app-field>
           <div>
             <button type="submit" class="btn btn-danger" [disabled]="busy()">

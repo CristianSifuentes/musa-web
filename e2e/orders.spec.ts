@@ -65,8 +65,8 @@ async function fillOnline(page: Page, product: string, quantity = 1) {
   await addProduct(page, product);
   await page.getByLabel('Cantidad').fill(String(quantity));
   await page.getByLabel('Calle y número').fill('Av. Arte 1');
-  await page.getByLabel('Ciudad').fill('Puebla');
-  await page.getByLabel('País').fill('México');
+  await page.getByRole('textbox', { name: 'Ciudad' }).fill('Puebla');
+  await page.getByRole('textbox', { name: 'País' }).fill('México');
 }
 
 async function addProduct(page: Page, name: string) {

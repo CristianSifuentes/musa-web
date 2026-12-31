@@ -2,8 +2,8 @@ import { computed, Directive, inject, input, signal } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { HasUnsavedChanges } from '../guards/unsaved-changes';
-import { FormSender } from '../services/form-sender';
 import { ToastService } from '../services/toasts';
+import { FormSender } from '../utils/form-sender';
 
 /** Guardar, avisar y no perder cambios: lo que hacen igual todos los formularios de maestros. */
 @Directive({ host: { '(window:beforeunload)': 'warnOnClose($event)' } })

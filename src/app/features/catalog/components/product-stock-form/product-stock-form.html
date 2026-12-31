@@ -1,18 +1,13 @@
-<form class="panel form" [formGroup]="form" (ngSubmit)="save()">
+<form class="panel form" novalidate (submit)="save($event)">
   <h2>Stock</h2>
   <p>
     Actual: <strong>{{ current() }}</strong>
   </p>
-  <app-field
-    for="delta"
-    label="Unidades que entran o salen"
-    [hint]="hint()"
-    [control]="form.controls.delta"
-  >
-    <input appInput id="delta" type="number" step="1" formControlName="delta" />
+  <app-field for="delta" label="Unidades que entran o salen" [hint]="hint()" [field]="form.delta">
+    <input appInput id="delta" type="number" step="1" [formField]="form.delta" />
   </app-field>
-  <app-field for="reason" label="Motivo" [control]="form.controls.reason">
-    <input appInput id="reason" formControlName="reason" autocomplete="off" />
+  <app-field for="reason" label="Motivo" [field]="form.reason">
+    <input appInput id="reason" [formField]="form.reason" autocomplete="off" />
   </app-field>
   @if (problem()) {
     <p class="notice error" role="alert">{{ problem() }}</p>

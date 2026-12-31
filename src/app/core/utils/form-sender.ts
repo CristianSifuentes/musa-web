@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { FieldTree, submit } from '@angular/forms/signals';
 import { AnyField, Refusals } from '../../shared/utils/refusals';
-import { ApiError, toApiError } from '../utils/api-error';
+import { ApiError, toApiError } from './api-error';
 
 export type Sent<T> = { ok: true; value: T } | { ok: false; error?: ApiError; orphans: string[] };
 

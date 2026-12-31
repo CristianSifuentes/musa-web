@@ -19,7 +19,6 @@ import {
 } from '../../../../shared/utils/rules';
 import { ProductPriceForm } from '../../components/product-price-form/product-price-form';
 import { ProductStockForm } from '../../components/product-stock-form/product-stock-form';
-import { QuickForm } from '../../components/quick-form/quick-form';
 import { PRODUCT } from '../../models/nouns';
 import { StockAdjustment, stockAdjustmentsUrl } from '../../models/stock-adjustment';
 import { CategoriesApi } from '../../services/categories-api';
@@ -121,7 +120,7 @@ export class ProductFormPage extends MasterSignalForm<ProductModel> {
   }
 
   override hasUnsavedChanges(): boolean {
-    const quick: QuickForm[] = [...this.priceForm(), ...this.stockForm()];
+    const quick = [...this.priceForm(), ...this.stockForm()];
     return this.form().dirty() || quick.some((form) => form.dirty());
   }
 

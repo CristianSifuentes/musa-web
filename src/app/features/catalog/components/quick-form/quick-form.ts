@@ -1,40 +1,36 @@
-import { Directive, input, output, signal } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { computed, Directive, inject, input, output, signal } from '@angular/core';
+import { FieldTree } from '@angular/forms/signals';
 import { Product } from '../../../../core/models/product';
-import { applyFieldErrors, toApiError } from '../../../../core/utils/api-error';
+import { FormSender } from '../../../../core/utils/form-sender';
 
 /** Un cambio pequeño que se aplica sin salir de la página. Quien la usa lo envía a Musa y avisa del resultado. */
 @Directive()
-export abstract class QuickForm {
+export abstract class QuickForm<M extends object> {
+  private readonly sender = inject(FormSender);
   readonly product = input.required<Product>();
   /** Ya se aplicó: lo que hay que contar. */
   readonly done = output<string>();
-  protected readonly saving = signal(false);
   protected readonly problem = signal('');
+  protected readonly saving = computed(() => this.form().submitting());
 
-  protected abstract readonly form: FormGroup;
+  protected abstract readonly form: FieldTree<M>;
+  /** Deja el formulario como al principio. */
+  protected abstract clear(): void;
   /** Pide el cambio y devuelve lo que se avisa. */
   protected abstract send(): Promise<string>;
 
   dirty(): boolean {
-    return this.form.dirty;
+    return this.form().dirty();
   }
 
-  protected async save(): Promise<void> {
+  protected async save(event: Event): Promise<void> {
+    event.preventDefault(); // el envío es de la aplicación, no del navegador
     if (this.saving()) return;
-    this.form.markAllAsTouched();
-    if (this.form.invalid) return;
-    this.saving.set(true);
     this.problem.set('');
-    try {
-      const message = await this.send();
-      this.form.reset();
-      this.done.emit(message);
-    } catch (error) {
-      const { message, fields } = toApiError(error);
-      this.problem.set([message, ...applyFieldErrors(this.form, fields)].join(' '));
-    } finally {
-      this.saving.set(false);
-    }
+    const sent = await this.sender.send(this.form, () => this.send());
+    if (sent.ok) {
+      this.clear();
+      this.done.emit(sent.value);
+    } else if (sent.error) this.problem.set([sent.error.message, ...sent.orphans].join(' '));
   }
 }

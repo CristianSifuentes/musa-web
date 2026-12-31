@@ -1,5 +1,5 @@
 import { OrderStatus } from '../../../core/models/order';
-import type { Mark } from '../../../shared/components/status-mark';
+import type { Mark } from '../../../shared/components/status-mark/status-mark';
 import { NewOrder } from './new-order';
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {

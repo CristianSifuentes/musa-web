@@ -42,6 +42,6 @@ Las E2E crean registros con prefijo `E2E-` y los dejan retirados: Musa no borra.
 ## Añadir un maestro
 
 1. Su tipo en `models` y su cliente en `services` de su funcionalidad, o en `core` si lo usan varias: `RetirableApi` si Musa tiene rutas para retirar, `ActiveFlagApi` si el estado va en el `PUT`.
-2. En `pages`, una página con `app-master-list` y otra que extienda `MasterFormPage`. `branches-page.ts` y `branch-form-page.ts` sirven de modelo.
+2. En `pages`, cada una en su carpeta, una página con `app-master-list` y otra que extienda `MasterFormPage`. `branches-page.ts` y `branch-form-page.ts` sirven de modelo.
 3. Sus rutas con `masterRoutes(...)` en las de su funcionalidad, una línea en `app.routes.ts` y su enlace en `core/utils/navigation.ts`.
 4. Su E2E, con los ayudantes de `e2e/support.ts`.

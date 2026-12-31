@@ -1,11 +1,9 @@
-import { Component, computed, Directive, inject, input, output, signal } from '@angular/core';
+import { computed, Directive, inject, input, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { agree, Noun } from '../../shared/utils/noun';
+import { Router } from '@angular/router';
 import { HasUnsavedChanges } from '../guards/unsaved-changes';
 import { ToastService } from '../services/toasts';
 import { applyFieldErrors, toApiError } from '../utils/api-error';
-import { isOriginal, MasterTable } from '../utils/config';
 
 /** Guardar, avisar y no perder cambios: lo que hacen igual todos los formularios de maestros. */
 @Directive({ host: { '(window:beforeunload)': 'warnOnClose($event)' } })
@@ -57,43 +55,4 @@ export abstract class MasterFormPage implements HasUnsavedChanges {
     // Después de pintar: hasta entonces el campo no está marcado como inválido.
     setTimeout(() => document.querySelector<HTMLElement>('form [aria-invalid="true"]')?.focus());
   }
-}
-
-/** Lo que rodea al formulario: título, carga, error, registro inexistente y solo lectura. El `<form>` va dentro. */
-@Component({
-  selector: 'app-form-shell',
-  imports: [RouterLink],
-  templateUrl: './form-shell.html',
-})
-export class FormShell {
-  readonly noun = input.required<Noun>();
-  readonly table = input.required<MasterTable>();
-  readonly path = input.required<string>();
-  readonly id = input.required<number | null>();
-  readonly ready = input.required<boolean>();
-  readonly missing = input(false);
-  readonly name = input('');
-  readonly error = input<unknown>();
-  readonly retry = output<void>();
-
-  protected readonly readOnly = computed(() => {
-    const id = this.id();
-    return id !== null && isOriginal(this.table(), id);
-  });
-  protected readonly message = computed(() => toApiError(this.error()).message);
-  protected readonly article = computed(() => (this.noun().feminine ? 'la' : 'el'));
-  protected readonly agree = (word: string) => agree(this.noun(), word);
-}
-
-@Component({
-  selector: 'app-form-actions',
-  imports: [RouterLink],
-  templateUrl: './form-actions.html',
-  styleUrl: './form-actions.css',
-})
-export class FormActions {
-  readonly noun = input.required<Noun>();
-  readonly path = input.required<string>();
-  readonly saving = input.required<boolean>();
-  readonly problem = input.required<string>();
 }

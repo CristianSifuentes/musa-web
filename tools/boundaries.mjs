@@ -17,6 +17,21 @@ const ALLOWED = { features: ['core', 'shared'], core: ['shared'], shared: [] };
 const LAYERS = [...Object.keys(ALLOWED), 'app.ts', 'app.html', 'app.config.ts', 'app.routes.ts'];
 
 const problems = [];
+
+// Los archivos de un componente están juntos y solos, en una carpeta con su nombre (D50). El componente raíz, en src/app.
+const all = readdirSync(root, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile())
+  .map((entry) => relative(root, join(entry.parentPath, entry.name)));
+const nameOf = (file) => file.split('/').at(-1).split('.')[0];
+for (const file of all.filter((f) => /\.(html|css)$/.test(f) && f.includes('/'))) {
+  const name = nameOf(file);
+  const parts = dirname(file).split('/');
+  const alone = all.every((other) => dirname(other) !== dirname(file) || nameOf(other) === name);
+  if (parts.at(-1) !== name || !alone) {
+    const folder = (parts.at(-1) === name ? parts.slice(0, -1) : parts).join('/');
+    problems.push(`${file}: va en ${folder}/${name}/, solo con lo suyo`);
+  }
+}
 for (const file of files) {
   const code = readFileSync(join(root, file), 'utf8');
   const layer = layerOf(file);

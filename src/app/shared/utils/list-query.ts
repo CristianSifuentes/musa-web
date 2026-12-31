@@ -1,5 +1,5 @@
-import type { Mark } from '../components/status-mark';
-import type { ThumbImage } from '../components/thumb';
+import type { Mark } from '../components/status-mark/status-mark';
+import type { ThumbImage } from '../components/thumb/thumb';
 
 export interface Column<T> {
   key: string;

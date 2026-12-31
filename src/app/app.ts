@@ -2,9 +2,9 @@ import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, pairwise } from 'rxjs';
-import { ConfirmDialog } from './core/layout/confirm-dialog';
-import { Header } from './core/layout/header';
-import { Toasts } from './core/layout/toasts';
+import { ConfirmDialog } from './core/layout/confirm-dialog/confirm-dialog';
+import { Header } from './core/layout/header/header';
+import { Toasts } from './core/layout/toasts/toasts';
 
 @Component({
   selector: 'app-root',

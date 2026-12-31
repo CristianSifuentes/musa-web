@@ -33,6 +33,7 @@ Arquitectura por funcionalidades (D47 a D49 de Musa).
 | `features/<nombre>` | `pages`, `components`, `services`, `models` y sus rutas | `core`, `shared`. **Nunca otra funcionalidad** |
 
 - **Lo que usa una sola funcionalidad vive en ella.** En cuanto lo necesita otra, sube a `core`.
+- **Cada componente tiene su carpeta**, con su nombre y solo con lo suyo: `.ts`, `.html` y, si tiene, estilos (D50). Servicios, tipos y rutas van sueltos.
 - **Una página se conecta a los servicios; un componente solo recibe y emite.**
 - `app.routes.ts` tiene una línea por dirección, y cada funcionalidad se carga al entrar en ella.
 
@@ -52,7 +53,7 @@ Arquitectura por funcionalidades (D47 a D49 de Musa).
 | Moneda | `shared/utils/format.ts` | Sin símbolo, por decisión |
 | Diseño (D41) | `styles/shop.css` | Copia exacta de la hoja de la tienda. No se edita: `npm run shop:sync` la trae y `npm run shop:check` avisa si se separan |
 | Lo propio del panel (D42) | `styles/panel.css` | Tablas, campos y botones más compactos, con los colores de la tienda |
-| Estados (D43) | `features/sales/models/order-rules.ts`, `shared/components/status-mark.ts` | Símbolo y palabra, nunca solo color |
+| Estados (D43) | `features/sales/models/order-rules.ts`, `shared/components/status-mark/status-mark.ts` | Símbolo y palabra, nunca solo color |
 | Fotos (D44) | `public/pieces`, `core/utils/photos.ts` | Copiadas de la tienda, por código de producto |
 
 ## Decisiones
